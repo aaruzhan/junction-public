@@ -35,6 +35,19 @@ test('drawing works offline', async () => {
   await page.tap('#pSkip');
 });
 
+test('Report on your own mark says so, and Remove takes it away', async () => {
+  const { width, height } = page.viewportSize();
+  await page.tap('#btnMore');
+  await page.tap('[data-mode="report"]');
+  await page.tap('body', { position: { x: width * 0.5, y: height * 0.5 } });
+  await page.waitForFunction(() => /your own mark/i.test(document.getElementById('toast').textContent));
+  assert.equal(await page.isVisible('[data-mode="erase"]'), true);
+  await page.tap('[data-mode="erase"]');
+  await page.tap('body', { position: { x: width * 0.5, y: height * 0.5 } });
+  await page.waitForFunction(() => window.__junction.state.visibleAll.length === 0);
+  await page.tap('#btnMore'); // close "…" again, back to walking
+});
+
 test('the header is one compact row on a phone', async () => {
   const h = await page.evaluate(
     () => document.querySelector('header.top .right').getBoundingClientRect().height,
@@ -47,6 +60,17 @@ test('the header is one compact row on a phone', async () => {
 });
 
 test('you can wipe your offline marks', async () => {
+  // draw one again (the test above removed the first)
+  await standAtWall(page);
+  await page.tap('[data-mode="draw"]');
+  const { width, height } = page.viewportSize();
+  await drag(page, [
+    [width * 0.4, height * 0.45],
+    [width * 0.5, height * 0.5],
+    [width * 0.6, height * 0.45],
+  ]);
+  await page.waitForFunction(() => window.__junction.state.visibleAll.length === 1);
+  await page.tap('[data-mode="walk"]');
   await page.evaluate(() => document.getElementById('aboutLink').click());
   await page.tap('#btnDeleteMine');
   await page.tap('#btnDeleteMine');

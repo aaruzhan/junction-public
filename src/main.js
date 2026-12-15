@@ -221,7 +221,10 @@ export async function start(adapterFactories) {
     for (const face of faces) {
       const list = (byFace.get(face.id) || []).slice();
       if (active && active.f === face.id) list.push(active);
-      const keys = list.map(s => s.key);
+      // a mark that changed (e.g. resized by a migration) counts as different, so the wall is redrawn
+      const keys = list.map(s =>
+        s === active ? 'active' : `${s.key}|${s.w}|${s.p.length}|${s.p[0]}|${s.p[1]}`,
+      );
       const prev = drawn.get(face.id) || [];
       let prefix = prev.length <= keys.length;
       for (let i = 0; prefix && i < prev.length; i++) if (prev[i] !== keys[i]) prefix = false;
@@ -251,10 +254,12 @@ export async function start(adapterFactories) {
       dist: h.distance,
     };
   }
-  function pickStroke(h) {
+  // the mark nearest to a tap (within 10 cm), optionally only among marks that pass `ok`
+  function pickStroke(h, ok = () => true) {
     let best = null,
       bd = 10;
     for (const s of S.visibleByFace.get(h.face.id) || []) {
+      if (!ok(s)) continue;
       const d = strokeDistance(s, h.x, h.y);
       if (d < bd) {
         bd = d;
@@ -314,7 +319,7 @@ export async function start(adapterFactories) {
       toast(t('drawHint'));
     }
     if (m === 'report') toast(t('reportHint'));
-    if (m === 'erase') toast(t('eraseHint'));
+    if (m === 'erase') toast(t(me.isAdmin ? 'eraseHint' : 'eraseHintMine'));
   }
   document
     .querySelectorAll('[data-mode]')
@@ -476,7 +481,7 @@ export async function start(adapterFactories) {
     if (g.type === 'draw') endStroke();
     if (g.type === 'look' && g.far) {
       if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 6) {
-        goTo({ f: g.far.face.id, p: [g.far.x, g.far.y] }, { smooth: true, dist: 1.6 });
+        goTo({ f: g.far.face.id, p: [g.far.x, g.far.y] }, { smooth: true, dist: 1.0 });
         toast(t('walkedCloser'));
       } else toast(t('tooFar'));
     }
@@ -486,14 +491,26 @@ export async function start(adapterFactories) {
       (mode === 'report' || mode === 'erase')
     ) {
       const h = hitAt(e.clientX, e.clientY);
-      const s = h && pickStroke(h);
-      if (!s) toast(t('nothingHere'));
-      else if (mode === 'erase' && me.isAdmin) {
-        S.hidden.add(s.key);
-        refresh();
-        adapter.setHidden(s.key, true).catch(() => toast(t('saveFail')));
+      const mine = x => x.author === me.id;
+      const any = h && pickStroke(h);
+      if (!any) toast(t('nothingHere'));
+      else if (mode === 'erase') {
+        // moderators hide any mark; everyone else removes their own
+        const s = me.isAdmin ? any : pickStroke(h, mine);
+        if (!s) toast(t('notYours'));
+        else if (me.isAdmin && !mine(s)) {
+          S.hidden.add(s.key);
+          refresh();
+          adapter.setHidden(s.key, true).catch(() => toast(t('saveFail')));
+        } else {
+          S.strokes.delete(s.key);
+          optimistic.delete(s.key);
+          refresh();
+          adapter.deleteMyStroke(s.id).catch(() => toast(t('saveFail')));
+        }
       } else if (mode === 'report') {
-        if (s.author === me.id) toast(t('nothingHere'));
+        const s = pickStroke(h, x => !mine(x));
+        if (!s) toast(t('yourMark'));
         else {
           S.myReports.add(s.key);
           refresh();
@@ -1271,7 +1288,8 @@ export async function start(adapterFactories) {
   storeState = 'ok';
   setOthers(showOthers, true);
   $('btnAdmin').hidden = !me.isAdmin;
-  document.querySelector('[data-mode="erase"]').hidden = !me.isAdmin;
+  // everyone who can draw can remove their own marks; moderators can hide anyone's
+  document.querySelector('[data-mode="erase"]').hidden = !me.isAdmin && !me.canWrite;
   $('btnExport').hidden = !me.isAdmin;
   adapter.start({
     strokes(map) {

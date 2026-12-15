@@ -8,7 +8,11 @@
   the width of marks made before the change.
 - **Others** (off by default): other visitors show as small soft clouds. On the website only people who turn
   it on share where they are, under a random key per visit; positions are never stored.
-- Walk and Draw are the main actions; Report (and Remove, for moderators) are behind a small "…".
+- Walk and Draw are the main actions; Report and Remove are behind a small "…". Everyone can remove their
+  own marks (not only the last one); moderators can hide anyone's. Reporting your own mark says so.
+- Drawings at a more human scale: you draw from at most 2 m (was 3 m), and tapping a far wall stops 1 m from
+  it. Migration `006_smaller_old_drawings.sql` shrinks earlier drawings to half size.
+- Look almost straight down or up; R / F tilt the view on a keyboard.
 - Phones: the intro dialog fits the visible screen and scrolls; hints no longer sit under a thumb.
 - A new intro, with a link to Kesha Bashinsky's essay in 98mag.
 - Browser tests wait for conditions instead of fixed times; `E2E_SLOW=6` simulates a slow CI runner.

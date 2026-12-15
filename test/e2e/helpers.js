@@ -40,11 +40,11 @@ export async function openApp({ target = 'artifact', headScript = '', device, vi
   return { browser, page, errors, close: () => browser.close() };
 }
 
-// Puts the visitor in front of the south outer plate, close enough to draw.
+// Puts the visitor in front of the south outer plate, close enough to draw (within REACH).
 export async function standAtWall(page) {
   await page.evaluate(() => {
     const w = window.__junction.walker;
-    Object.assign(w, { x: 0, z: 11.2, yaw: 0, pitch: 0 });
+    Object.assign(w, { x: 0, z: 10.2, y: 1.6, yaw: 0, pitch: 0 });
     w.apply();
   });
 }

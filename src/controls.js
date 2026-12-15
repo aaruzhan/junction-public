@@ -1,6 +1,7 @@
 // First-person walking: keyboard, drag-to-look, on-screen joystick, simple collision.
 export const EYE = 1.6;
 export const TOP = 9; // highest eye level: well above the 4 m plates, a view from above like the museum's terrace
+const PITCH = 1.5; // how far you can look up or down: almost straight (about 86°)
 const CLIMB = 1.6; // m/s going up or down
 const OVER = 4.4; // above this eye level you fly over the plates instead of bumping into them
 const RADIUS = 0.38;
@@ -31,7 +32,7 @@ export class Walker {
 
   look(dx, dy) {
     this.yaw -= dx * 0.0042;
-    this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch - dy * 0.0042));
+    this.pitch = Math.max(-PITCH, Math.min(PITCH, this.pitch - dy * 0.0042));
     this.apply();
   }
 
@@ -50,7 +51,10 @@ export class Walker {
     f += -this.joy.y;
     s += this.joy.x;
     this.yaw += turn * dt * 1.8 - this.turn.x * dt * 2.2;
-    if (this.turn.y) this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch - this.turn.y * dt * 1.4));
+    let tilt = -this.turn.y;
+    if (k.has('KeyR')) tilt += 1;
+    if (k.has('KeyF')) tilt -= 1;
+    if (tilt) this.pitch = Math.max(-PITCH, Math.min(PITCH, this.pitch + tilt * dt * 1.4));
     const len = Math.hypot(f, s);
     if (len > 1) {
       f /= len;

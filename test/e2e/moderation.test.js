@@ -29,7 +29,7 @@ test('only old, unreported, well-formed marks are visible', async () => {
 
 test('moderation tools are hidden from visitors', async () => {
   assert.equal(await app.page.isHidden('#btnAdmin'), true);
-  assert.equal(await app.page.isHidden('[data-mode="erase"]'), true);
+  assert.equal(await app.page.isHidden('[data-mode="erase"]'), true); // until "…" is opened
 });
 
 test('a mark hidden by an admin disappears', async () => {
