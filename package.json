@@ -1,7 +1,7 @@
 {
   "name": "junction-public",
-  "version": "1.0.0",
-  "description": "A collective virtual wall after Richard Serra’s Junction (2011)",
+  "version": "1.1.0",
+  "description": "A shared virtual wall after Richard Serra's Junction (2011): walk through it in your browser and leave your mark.",
   "scripts": {
     "build": "node --env-file-if-exists=.env build.mjs",
     "export-glb": "node scripts/export-glb.mjs",
@@ -12,7 +12,6 @@
     "format": "prettier --write .",
     "sim": "node sim/server.mjs"
   },
-  "author": "",
   "license": "UNLICENSED",
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
@@ -30,5 +29,13 @@
   "type": "module",
   "engines": {
     "node": ">=22.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aaruzhan/junction-public.git"
+  },
+  "homepage": "https://junction-public.vercel.app",
+  "bugs": {
+    "url": "https://github.com/aaruzhan/junction-public/issues"
   }
 }
