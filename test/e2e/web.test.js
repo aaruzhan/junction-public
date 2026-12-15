@@ -31,6 +31,26 @@ test('drawing works offline', async () => {
   assert.match((await visibleKeys(page))[0], /^local\//);
 });
 
+test('the header is one compact row on a phone', async () => {
+  const h = await page.evaluate(
+    () => document.querySelector('header.top .right').getBoundingClientRect().height,
+  );
+  assert.ok(h < 56, `header controls are ${h}px tall`);
+  const right = await page.evaluate(
+    () => document.querySelector('header.top .right').getBoundingClientRect().right,
+  );
+  assert.ok(right <= page.viewportSize().width, `header ends at ${right}px, off screen`);
+});
+
+test('you can wipe your offline marks', async () => {
+  if (await page.isVisible('#profile')) await page.tap('#pSkip');
+  await page.evaluate(() => document.getElementById('aboutLink').click());
+  await page.tap('#btnDeleteMine');
+  await page.tap('#btnDeleteMine');
+  await page.waitForFunction(() => window.__junction.state.visibleAll.length === 0);
+  await page.tap('#aboutClose');
+});
+
 test('no errors on the page', () => {
   assert.deepEqual(app.errors, []);
 });

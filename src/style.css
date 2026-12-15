@@ -505,8 +505,34 @@ body.cinema .status {
 }
 
 @media (max-width: 640px) {
-  .brand span {
+  /* one compact row: language is chosen in the intro and About dialogs */
+  .brand span,
+  .top .langs {
     display: none;
+  }
+  .brand {
+    padding: 8px 12px;
+  }
+  .top {
+    gap: 6px;
+  }
+  .brand {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .brand b {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .right {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .right button {
+    padding: 7px 11px;
   }
   .size input {
     width: 64px;
@@ -521,7 +547,7 @@ body.cinema .status {
     height: 22px;
   }
   .status {
-    top: 96px;
+    top: 70px;
   }
 }
 
@@ -571,4 +597,14 @@ body.cinema .status {
   background: var(--paper);
   padding: 12px 0 4px;
   margin-bottom: -4px;
+}
+button.danger {
+  color: #9b1c1c;
+  border-color: rgba(155, 28, 28, 0.4);
+}
+button.danger:hover,
+button.danger.armed {
+  background: #9b1c1c;
+  color: #fff;
+  border-color: #9b1c1c;
 }

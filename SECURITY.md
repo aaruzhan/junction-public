@@ -26,5 +26,6 @@ limit or bans, read data that should be private, or run script in other visitors
   for anonymous sign-ins in Supabase makes this much harder.
 - **Profile quotes are public immediately** and aren't covered by the review window. Admins can ban
   authors, but can't yet hide a single quote from the interface.
-- **Participant IDs are public.** The `people` table is readable by everyone, with an anonymous ID next to
-  each city and quote.
+- **Mark authors' anonymous IDs are public.** Each mark carries its author's random ID (that is how
+  "undo" and moderation work), so someone could group marks by author. Since migration 004, cities and
+  comments are not linked to these IDs in public.

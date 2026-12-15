@@ -56,13 +56,26 @@ Each adapter is an async factory `create…Adapter(config)` that resolves to `nu
 ```js
 {
   kind: 'supabase' | 'artifact' | 'local',
-  me: { id, isAdmin, canWrite },
+  me: { id, isAdmin, canWrite, hasProfile },   // may change later, e.g. after a sign-in retry
   start(handlers) → stop,   // calls handlers.strokes(Map), hidden(Set, restored), reports(Map, mine),
-                            // people(list), banned(Set), here(n), config({ delayMs }), status('ok'|'slow'|'error')
+                            // people(list), participants(n), banned(Set), here(n), config({ delayMs }),
+                            // status('ok'|'slow'|'error')
   addStroke(stroke), deleteMyStroke(id), report(key),
   setHidden(key, hidden), banAuthor(author), setConfig({ delayMs }),   // admin only
   saveProfile({ city, quote, lang }),
+  deleteMyData(),           // erase this visitor's marks, reports and profile
+  refreshPeople?(),         // optional: load profiles on demand (Stats panel) instead of pushing them
 }
+```
+
+Profiles in `people(list)` have `{ city, quote, lang, t }`; adapters may add `id`, but the Supabase one
+doesn't, so the public can't link a comment to a person or their marks.
+
+The Supabase adapter loads everything once (from the cached `/api/snapshot` when available), then asks
+only for what changed since (`updated_at > last seen`), using Realtime for instant updates and slower
+polling as a safety net. See [deploy.md](deploy.md#how-much-traffic-each-visitor-makes).
+
+```js
 ```
 
 To add a backend, write a new adapter in `src/storage/` and a new entry file that passes it to `start()`.

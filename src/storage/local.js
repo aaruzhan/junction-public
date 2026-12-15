@@ -85,5 +85,14 @@ export function createLocalAdapter() {
       save();
       emit();
     },
+    async deleteMyData() {
+      state = { strokes: {}, hidden: {}, reports: {}, people: {}, config: state.config };
+      try {
+        localStorage.removeItem(KEY);
+      } catch {
+        /* ignore */
+      }
+      emit();
+    },
   };
 }

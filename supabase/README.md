@@ -8,10 +8,11 @@ Each file is safe to run more than once.
 | `001_schema.sql` | Tables, row-level security, review window, rate limit, auto-hide after reports |
 | `002_realtime_and_bans.sql` | Instant marks over Supabase Realtime, admin bans, review window 0 |
 | `003_harden.sql` | Visitors can only delete their own marks; banned visitors can't report or edit their profile |
+| `004_scale_and_privacy.sql` | Cached public snapshot, "removed since…" reads, profiles no longer linked to IDs, participant count, `delete_my_data()` |
 
 Then: Authentication → Providers → enable **Anonymous sign-ins** (and CAPTCHA, see `SECURITY.md`).
 
-To make yourself an admin, open the site, copy "Your id" from the Stats panel, and run:
+To make yourself an admin, open the site, copy "Your anonymous ID" from About & privacy → Your data, and run:
 
 ```sql
 insert into admins values ('<your-id>');

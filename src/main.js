@@ -23,7 +23,18 @@ export async function start(adapterFactories) {
     document.querySelectorAll('[data-t]').forEach(el => {
       el.textContent = t(el.dataset.t);
     });
+    document.querySelectorAll('[data-t-aria]').forEach(el => {
+      el.setAttribute('aria-label', t(el.dataset.tAria));
+    });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
+    const names = t('colorNames') || [];
+    $('swatches')
+      .querySelectorAll('button')
+      .forEach((b, i) => {
+        const name = names[i] || COLORS[i];
+        b.setAttribute('aria-label', name);
+        b.title = name;
+      });
     $('introDelay').textContent =
       S.delayMs > 0 ? t('delayNote', Math.max(1, Math.round(S.delayMs / 60000))) : t('delayNow');
     renderStatus();
@@ -61,6 +72,18 @@ export async function start(adapterFactories) {
     applyLangEarly();
     return;
   }
+  // Phones can drop the 3D context under memory pressure. three.js restores it when the browser
+  // allows; if that does not happen quickly, offer a reload instead of a frozen picture.
+  let glLostT = 0;
+  canvas.addEventListener('webglcontextlost', () => {
+    glLostT = setTimeout(() => ($('gllost').hidden = false), 3000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    clearTimeout(glLostT);
+    $('gllost').hidden = true;
+    faces.forEach(f => (f.texture.needsUpdate = true));
+  });
+  $('btnReload').addEventListener('click', () => location.reload());
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.75 : 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -235,6 +258,7 @@ export async function start(adapterFactories) {
   $('size').addEventListener('input', e => {
     width = Number(e.target.value);
   });
+  let drawHintShown = false;
   function setMode(m) {
     if (m === 'draw' && !me.canWrite) {
       toast(
@@ -250,6 +274,10 @@ export async function start(adapterFactories) {
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     $('tools').classList.toggle('off', m !== 'draw');
     canvas.style.cursor = m === 'walk' ? 'grab' : m === 'draw' ? 'crosshair' : 'pointer';
+    if (m === 'draw' && !drawHintShown) {
+      drawHintShown = true;
+      toast(t('drawHint'));
+    }
     if (m === 'report') toast(t('reportHint'));
     if (m === 'erase') toast(t('eraseHint'));
   }
@@ -331,7 +359,7 @@ export async function start(adapterFactories) {
     refresh();
     if (firstMarkThisVisit) {
       firstMarkThisVisit = false;
-      if (!S.people.some(pp => pp.id === me.id))
+      if (!me.hasProfile && !S.people.some(pp => pp.id && pp.id === me.id))
         setTimeout(() => {
           $('profile').hidden = false;
           $('pCity').focus();
@@ -368,7 +396,17 @@ export async function start(adapterFactories) {
         g = { type: 'draw', id: e.pointerId };
         return;
       }
-      if (h) toast(t('tooFar'));
+      // too far: a tap (not a drag) walks you up to that spot, see pointerup
+      g = {
+        type: 'look',
+        id: e.pointerId,
+        lx: e.clientX,
+        ly: e.clientY,
+        sx: e.clientX,
+        sy: e.clientY,
+        far: h,
+      };
+      return;
     }
     g = { type: 'look', id: e.pointerId, lx: e.clientX, ly: e.clientY, sx: e.clientX, sy: e.clientY };
   });
@@ -394,6 +432,12 @@ export async function start(adapterFactories) {
   const up = e => {
     if (!g || e.pointerId !== g.id) return;
     if (g.type === 'draw') endStroke();
+    if (g.type === 'look' && g.far) {
+      if (Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 6) {
+        goTo({ f: g.far.face.id, p: [g.far.x, g.far.y] }, { smooth: true, dist: 1.6 });
+        toast(t('walkedCloser'));
+      } else toast(t('tooFar'));
+    }
     if (
       g.type === 'look' &&
       Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 6 &&
@@ -471,6 +515,9 @@ export async function start(adapterFactories) {
     panels.forEach(p => {
       $(p).hidden = p === id ? !$(p).hidden : true;
     });
+    // profiles are loaded only when someone looks at them
+    if (id === 'statsPanel' && !$(id).hidden && adapter?.refreshPeople)
+      adapter.refreshPeople().catch(e => console.warn(e));
     renderPanels();
   };
   $('btnStats').addEventListener('click', () => toggle('statsPanel'));
@@ -483,16 +530,100 @@ export async function start(adapterFactories) {
   $('btnInfo').addEventListener('click', () => {
     $('intro').hidden = false;
   });
+  // "Your data": the anonymous ID and a way to delete everything this visitor made
+  function renderMyData() {
+    const can = !!(adapter && adapter.deleteMyData && me.id);
+    $('myData').hidden = !can;
+    $('myId').textContent = me.id || '—';
+    $('privacyWeb').hidden = !(adapter && adapter.kind === 'supabase');
+    $('privacyCaptcha').hidden = !CFG.turnstileSiteKey;
+  }
   const openAbout = e => {
     e && e.preventDefault();
+    renderMyData();
     $('about').hidden = false;
   };
+  let deleteArmed = 0;
+  $('btnDeleteMine').addEventListener('click', async () => {
+    const b = $('btnDeleteMine');
+    if (!deleteArmed) {
+      // first click arms the button, a second one within 5 seconds deletes
+      b.textContent = t('sure');
+      b.classList.add('armed');
+      deleteArmed = setTimeout(() => {
+        deleteArmed = 0;
+        b.classList.remove('armed');
+        b.textContent = t('deleteMine');
+      }, 5000);
+      return;
+    }
+    clearTimeout(deleteArmed);
+    deleteArmed = 0;
+    b.disabled = true;
+    try {
+      await adapter.deleteMyData();
+      for (const [k, s] of S.strokes) if (s.author === me.id) S.strokes.delete(k);
+      optimistic.clear();
+      S.myReports.clear();
+      me.hasProfile = false;
+      refresh();
+      toast(t('deleted'));
+      // the hosted version signs out: start again with a new anonymous ID
+      if (adapter.kind === 'supabase') setTimeout(() => location.reload(), 1800);
+    } catch (e) {
+      console.warn(e);
+      toast(t('deleteFail'));
+    } finally {
+      b.disabled = false;
+      b.classList.remove('armed');
+      b.textContent = t('deleteMine');
+    }
+  });
   $('aboutLink').addEventListener('click', openAbout);
   $('aboutClose').addEventListener('click', () => {
     $('about').hidden = true;
     if (location.hash === '#about') history.replaceState(null, '', location.pathname + location.search);
   });
   if (location.hash === '#about') openAbout();
+
+  // Escape closes the topmost dialog or panel. Opening one moves keyboard focus into it, and
+  // closing it puts focus back where it was.
+  const overlays = ['profile', 'about', 'intro', 'statsPanel', 'adminPanel'];
+  let lastFocus = null;
+  new MutationObserver(ms => {
+    for (const m of ms) {
+      const el = m.target;
+      if (!overlays.includes(el.id)) continue;
+      if (!el.hidden) {
+        if (document.activeElement && !el.contains(document.activeElement))
+          lastFocus = document.activeElement;
+        const first = el.querySelector('input, textarea, .primary, button:not([hidden])');
+        if (first && !coarse) setTimeout(() => first.focus({ preventScroll: true }), 30);
+      } else if (lastFocus && document.contains(lastFocus) && el.contains(document.activeElement)) {
+        lastFocus.focus({ preventScroll: true });
+        lastFocus = null;
+      } else if (el.contains(document.activeElement)) document.activeElement.blur();
+    }
+  }).observe(document.body, { subtree: true, attributeFilter: ['hidden'] });
+  addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    const open = overlays.find(id => !$(id).hidden);
+    if (!open) return;
+    e.preventDefault();
+    if (open === 'profile') $('pSkip').click();
+    else if (open === 'about') $('aboutClose').click();
+    else if (open === 'intro') $('btnEnter').click();
+    else $(open).hidden = true;
+  });
+
+  // pressed state of toggle buttons, for screen readers
+  const pressable = '[data-mode], [data-brush], [data-lang], #swatches button';
+  const syncPressed = el => el.setAttribute('aria-pressed', el.classList.contains('on') ? 'true' : 'false');
+  document.querySelectorAll(pressable).forEach(syncPressed);
+  new MutationObserver(ms => ms.forEach(m => m.target.matches(pressable) && syncPressed(m.target))).observe(
+    document.body,
+    { subtree: true, attributeFilter: ['class'] },
+  );
   if (CFG.contact) {
     $('contactBox').hidden = false;
     $('contactText').textContent = String(CFG.contact);
@@ -576,9 +707,12 @@ export async function start(adapterFactories) {
   function renderPanels() {
     if (!$('statsPanel').hidden) {
       $('nMarks').textContent = S.visibleAll.length;
-      const authors = new Set(S.visibleAll.map(s => s.author));
-      S.people.forEach(p => authors.add(p.id));
-      $('nPeople').textContent = authors.size;
+      if (typeof S.participants === 'number') $('nPeople').textContent = S.participants;
+      else {
+        const authors = new Set(S.visibleAll.map(s => s.author));
+        S.people.forEach(p => p.id && authors.add(p.id));
+        $('nPeople').textContent = authors.size;
+      }
       const cl = $('cityList');
       cl.replaceChildren();
       const top = topCities(S.people);
@@ -600,7 +734,6 @@ export async function start(adapterFactories) {
         }
         ql.append(el);
       });
-      $('myId').textContent = me.id || '—';
     }
     if (!$('adminPanel').hidden && me.isAdmin) {
       $('delayIn').value = Math.round(S.delayMs / 60000);
@@ -655,19 +788,41 @@ export async function start(adapterFactories) {
     adapter.setConfig({ delayMs: S.delayMs }).catch(() => toast(t('saveFail')));
   });
 
-  function goTo(s) {
+  // Stand in front of a mark (or any point on a face) and look at it; smooth: walk there briefly.
+  let goAnim = 0;
+  function goTo(s, { smooth = false, dist = 2.2 } = {}) {
     const face = faces[s.f];
     const c = strokeCentroid(s);
     const sNorm = c.x / 100 / face.L,
       h = c.y / 100;
     const target = face.pos(Math.min(1, Math.max(0, sNorm)), h);
     const nr = face.nrm(sNorm);
-    walker.x = target.x + nr.x * 2.2;
-    walker.z = target.z + nr.z * 2.2;
-    walker.yaw = Math.atan2(-(target.x - walker.x), -(target.z - walker.z));
-    walker.pitch = Math.atan2(h - 1.6, 2.2) * 0.8;
-    walker.apply();
+    const to = { x: target.x + nr.x * dist, z: target.z + nr.z * dist };
+    to.yaw = Math.atan2(-(target.x - to.x), -(target.z - to.z));
+    to.pitch = Math.atan2(h - 1.6, dist) * 0.8;
+    cancelAnimationFrame(goAnim);
     if (cinema) exitCinema();
+    if (!smooth || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      Object.assign(walker, to);
+      walker.apply();
+      return;
+    }
+    const from = { x: walker.x, z: walker.z, yaw: walker.yaw, pitch: walker.pitch };
+    let dy = to.yaw - from.yaw;
+    dy = Math.atan2(Math.sin(dy), Math.cos(dy)); // turn the short way round
+    const t0 = performance.now(),
+      ms = 700;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms),
+        e = k * k * (3 - 2 * k);
+      walker.x = from.x + (to.x - from.x) * e;
+      walker.z = from.z + (to.z - from.z) * e;
+      walker.yaw = from.yaw + dy * e;
+      walker.pitch = from.pitch + (to.pitch - from.pitch) * e;
+      walker.apply();
+      if (k < 1) goAnim = requestAnimationFrame(step);
+    };
+    goAnim = requestAnimationFrame(step);
   }
 
   // ---------- profile ----------
@@ -676,7 +831,10 @@ export async function start(adapterFactories) {
     const city = $('pCity').value.trim().slice(0, 60),
       quote = $('pQuote').value.trim().slice(0, 280);
     $('profile').hidden = true;
-    if (city || quote) adapter.saveProfile({ city, quote, lang }).catch(() => toast(t('saveFail')));
+    if (city || quote) {
+      me.hasProfile = true;
+      adapter.saveProfile({ city, quote, lang }).catch(() => toast(t('saveFail')));
+    }
   });
   $('pSkip').addEventListener('click', () => {
     $('profile').hidden = true;
@@ -1014,6 +1172,10 @@ export async function start(adapterFactories) {
       S.people = list;
       renderPanels();
     },
+    participants(n) {
+      S.participants = n;
+      renderPanels();
+    },
     banned(set) {
       S.banned = set;
       refresh();
@@ -1032,9 +1194,11 @@ export async function start(adapterFactories) {
     status(st) {
       storeState = st === 'ok' ? 'ok' : st;
       renderStatus();
+      renderMyData();
     },
   });
   renderStatus();
+  renderMyData();
 
   // optional capabilities (Claude artifact only)
   if (window.claude && typeof window.claude.use === 'function') {

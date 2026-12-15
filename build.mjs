@@ -80,6 +80,8 @@ const webConfig = {
   delayMs: Number(env.DELAY_MINUTES || 0) * 60000,
   contact: env.CONTACT || '',
   turnstileSiteKey: env.TURNSTILE_SITE_KEY || '',
+  // cached first load (api/snapshot.js); only where that function runs
+  snapshotUrl: env.SNAPSHOT_URL || (env.VERCEL && env.SUPABASE_URL ? '/api/snapshot' : ''),
 };
 writeFileSync(
   'dist/web/index.html',

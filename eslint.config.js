@@ -15,7 +15,7 @@ export default [
     languageOptions: { sourceType: 'module', globals: { ...globals.browser } },
   },
   {
-    files: ['**/*.mjs', 'eslint.config.js', 'test/unit/**/*.js', 'test/e2e/**/*.js'],
+    files: ['**/*.mjs', 'eslint.config.js', 'api/**/*.js', 'test/unit/**/*.js', 'test/e2e/**/*.js'],
     // Node scripts that drive a browser also contain code that runs in the page (page.evaluate).
     languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },

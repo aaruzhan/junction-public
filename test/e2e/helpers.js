@@ -10,7 +10,8 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
 export const MOCK = readFileSync(new URL('../fixtures/mock-claude.js', import.meta.url), 'utf8');
 
 // Writes dist/<target>/index.html with `headScript` injected first in <head>, and opens it.
-export async function openApp({ target = 'artifact', headScript = '', device, viewport } = {}) {
+// `setup(context)` runs before the page opens (for request routing).
+export async function openApp({ target = 'artifact', headScript = '', device, viewport, setup } = {}) {
   const html = readFileSync(`dist/${target}/index.html`, 'utf8').replace(
     '<head>',
     () => `<head><script>${headScript}</script>`,
@@ -21,6 +22,7 @@ export async function openApp({ target = 'artifact', headScript = '', device, vi
   const context = await browser.newContext(
     device ? devices[device] : { viewport: viewport || { width: 1280, height: 800 } },
   );
+  if (setup) await setup(context);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

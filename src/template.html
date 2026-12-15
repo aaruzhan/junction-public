@@ -27,16 +27,20 @@
         <span data-t="loading"></span>
       </div>
       <div id="nogl" class="loading" hidden><span data-t="noWebgl"></span></div>
+      <div id="gllost" class="loading" hidden>
+        <span data-t="glLost"></span>
+        <button id="btnReload" class="primary" data-t="reload"></button>
+      </div>
 
       <header class="bar top">
         <div class="brand"><b data-t="title"></b><span data-t="subtitle"></span></div>
         <div class="right">
           <span id="here" class="pill" hidden></span>
-          <div class="langs" role="group" aria-label="Language">
+          <div class="langs" role="group" aria-label="Language" data-t-aria="language">
             <button data-lang="kk">ҚАЗ</button><button data-lang="ru">РУС</button
             ><button data-lang="en">ENG</button>
           </div>
-          <button id="btnInfo" class="ghost" aria-label="About">?</button>
+          <button id="btnInfo" class="ghost" aria-label="About" data-t-aria="aboutTitle">?</button>
           <button id="btnStats" class="ghost" data-t="stats"></button>
           <button id="btnAdmin" class="ghost" data-t="admin" hidden></button>
         </div>
@@ -47,15 +51,15 @@
       <div id="crosshair"></div>
 
       <footer class="bar bottom" id="toolbar">
-        <div class="modes" role="group">
+        <div class="modes" role="group" aria-label="Mode" data-t-aria="modeLabel">
           <button data-mode="walk" class="on" data-t="walk"></button>
           <button data-mode="draw" data-t="draw"></button>
           <button data-mode="report" data-t="report"></button>
           <button data-mode="erase" data-t="erase" hidden></button>
         </div>
         <div class="tools" id="tools">
-          <div class="swatches" id="swatches"></div>
-          <div class="brushes" role="group">
+          <div class="swatches" id="swatches" role="group" aria-label="Colour" data-t-aria="colorLabel"></div>
+          <div class="brushes" role="group" aria-label="Brush" data-t-aria="brushLabel">
             <button data-brush="0" class="on" data-t="marker"></button>
             <button data-brush="1" data-t="spray"></button>
             <button data-brush="2" data-t="chalk"></button>
@@ -75,9 +79,9 @@
       </div>
 
       <!-- intro -->
-      <div class="modal" id="intro">
+      <div class="modal" id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
         <div class="card">
-          <h1 data-t="title"></h1>
+          <h1 id="introTitle" data-t="title"></h1>
           <p class="sub" data-t="subtitle"></p>
           <p data-t="intro"></p>
           <p class="howto" data-t="howto"></p>
@@ -96,11 +100,11 @@
       </div>
 
       <!-- about & privacy -->
-      <div class="modal" id="about" hidden>
+      <div class="modal" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutH" hidden>
         <div class="card">
           <div class="phead">
-            <h2 data-t="aboutTitle"></h2>
-            <button class="ghost x" id="aboutClose" aria-label="Close">&times;</button>
+            <h2 id="aboutH" data-t="aboutTitle"></h2>
+            <button class="ghost x" id="aboutClose" aria-label="Close" data-t-aria="close">&times;</button>
           </div>
           <p data-t="aboutWhat"></p>
           <h3 data-t="howTitle"></h3>
@@ -109,6 +113,15 @@
           <p data-t="aboutRules"></p>
           <h3 data-t="privacyTitle"></h3>
           <p data-t="aboutPrivacy"></p>
+          <p id="privacyWeb" hidden>
+            <span data-t="privacyWeb"></span> <span id="privacyCaptcha" data-t="privacyCaptcha" hidden></span>
+          </p>
+          <section id="myData" hidden>
+            <h3 data-t="yourData"></h3>
+            <p class="muted small"><span data-t="yourId"></span>: <code id="myId"></code></p>
+            <p data-t="deleteExplain"></p>
+            <div class="row"><button id="btnDeleteMine" class="danger" data-t="deleteMine"></button></div>
+          </section>
           <div id="contactBox" hidden>
             <h3 data-t="contactTitle"></h3>
             <p id="contactText"></p>
@@ -124,9 +137,9 @@
       </div>
 
       <!-- profile -->
-      <div class="modal" id="profile" hidden>
+      <div class="modal" id="profile" role="dialog" aria-modal="true" aria-labelledby="profileH" hidden>
         <form class="card" id="profileForm">
-          <h2 data-t="profileTitle"></h2>
+          <h2 id="profileH" data-t="profileTitle"></h2>
           <label
             ><span data-t="profileCity"></span><input id="pCity" maxlength="60" autocomplete="address-level2"
           /></label>
@@ -141,10 +154,10 @@
       </div>
 
       <!-- stats -->
-      <aside class="panel" id="statsPanel" hidden>
+      <aside class="panel" id="statsPanel" aria-labelledby="statsH" hidden>
         <div class="phead">
-          <h2 data-t="stats"></h2>
-          <button class="ghost x" data-close>&times;</button>
+          <h2 id="statsH" data-t="stats"></h2>
+          <button class="ghost x" data-close aria-label="Close" data-t-aria="close">&times;</button>
         </div>
         <div class="nums">
           <div><b id="nMarks">0</b><span data-t="marks"></span></div>
@@ -159,14 +172,13 @@
         <ol id="cityList" class="list"></ol>
         <h3 data-t="voices"></h3>
         <ul id="quoteList" class="quotes"></ul>
-        <p class="muted small"><span data-t="yourId"></span>: <code id="myId"></code></p>
       </aside>
 
       <!-- admin -->
-      <aside class="panel" id="adminPanel" hidden>
+      <aside class="panel" id="adminPanel" aria-labelledby="adminH" hidden>
         <div class="phead">
-          <h2 data-t="admin"></h2>
-          <button class="ghost x" data-close>&times;</button>
+          <h2 id="adminH" data-t="admin"></h2>
+          <button class="ghost x" data-close aria-label="Close" data-t-aria="close">&times;</button>
         </div>
         <label class="inline"
           ><span data-t="delay"></span><input id="delayIn" type="number" min="0" max="1440" step="1" /><button

@@ -206,6 +206,18 @@ export async function createArtifactAdapter() {
       const ref = db.doc('people/' + uid);
       return queued(ref.path, () => ref.set({ ...p, t: Date.now() })).catch(handleWriteError);
     },
+
+    // Erase everything this visitor made: marks, reports and profile.
+    async deleteMyData() {
+      if (!uid) return;
+      for (const k of Object.keys(mine)) delete mine[k];
+      for (const k of Object.keys(this.myReports)) delete this.myReports[k];
+      myDocExists = false;
+      for (const path of ['strokes/' + uid, 'reports/' + uid, 'people/' + uid]) {
+        const ref = db.doc(path);
+        await queued(path, () => ref.delete()).catch(handleWriteError);
+      }
+    },
   };
 
   // load my previous reports so re-reporting keeps them

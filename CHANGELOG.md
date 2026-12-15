@@ -14,6 +14,29 @@
   Vercel Analytics when deployed on Vercel.
 - `npm start` serves the site locally.
 
+### Ready for many visitors
+
+- First load from a cached snapshot (`api/snapshot.js`, a Vercel function); afterwards each visitor only
+  asks for what changed. Polling slows to once a minute while Realtime works and pauses in background
+  tabs. The full lists of removed marks and of profiles are no longer downloaded every 12 seconds.
+- If anonymous sign-in is refused (rate limit, busy network), visitors can still look around, and the site
+  retries in the background until drawing works.
+- If a phone drops the 3D view, the site offers a reload instead of a frozen picture.
+
+### Privacy
+
+- Migration `004_scale_and_privacy.sql`: cities and comments are no longer public next to an anonymous ID.
+- **Delete my data** (About & privacy → Your data) erases your marks, reports, city and comment.
+- Your anonymous ID moved from the public Stats panel to About & privacy.
+- The privacy text names the services involved (Supabase, Vercel, and Cloudflare when CAPTCHA is on).
+
+### Easier to use
+
+- On phones the header is one row.
+- In Draw mode, tapping a wall that is too far walks you up to it; a hint explains how to draw.
+- Escape closes dialogs and panels; keyboard focus moves into dialogs and back.
+- Screen readers get dialog labels, pressed states of the tool buttons and colour names.
+
 ## December 2026: public launch
 
 - Near real-time: new marks reach everyone instantly via Supabase Realtime. The review window defaults

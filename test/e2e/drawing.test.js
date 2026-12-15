@@ -40,7 +40,21 @@ test('drawing too far from the wall is refused', async () => {
   });
   await drag(page, zigzag.slice(0, 5));
   assert.equal(await storedStrokes(), 1);
-  assert.match(await page.textContent('#toast'), /closer/i);
+  assert.match(await page.textContent('#toast'), /too far/i);
+});
+
+test('tapping a far wall in draw mode walks you up to it', async () => {
+  const before = await page.evaluate(() => window.__junction.walker.z);
+  await page.mouse.click(640, 400);
+  await page.waitForTimeout(1000);
+  const after = await page.evaluate(() => window.__junction.walker.z);
+  assert.ok(Math.abs(after - before) > 1, `walker should move (z ${before} -> ${after})`);
+  assert.match(await page.textContent('#toast'), /drag on the wall/i);
+  // and now drawing works from here
+  await drag(page, zigzag.slice(0, 5));
+  await page.waitForFunction(() => Object.keys(window.__store.get('strokes/u1').s).length === 2);
+  await page.click('#btnUndo');
+  await page.waitForFunction(() => Object.keys(window.__store.get('strokes/u1').s).length === 1);
 });
 
 test('spray marks are saved too, and undo removes the last one', async () => {

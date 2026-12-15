@@ -81,6 +81,7 @@ src/
   cities.js          grouping visitors' cities for the stats
   i18n.js            all interface text in kk / ru / en
   storage/           one adapter per backend: supabase.js, artifact.js, local.js
+api/snapshot.js      Vercel function: cached first load of all public marks
 supabase/            database migrations and row-level security tests
 test/                unit tests (node:test) and browser tests (Playwright)
 sim/                 sandbox that runs many scripted visitors at once
