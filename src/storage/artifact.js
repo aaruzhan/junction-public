@@ -33,12 +33,20 @@ export async function createArtifactAdapter() {
   if (uid) {
     try {
       const snap = await db.doc('strokes/' + uid).get();
-      if (snap.exists) { myDocExists = true; Object.assign(mine, snap.data().s || {}); }
-    } catch { /* ignore, we'll learn on write */ }
+      if (snap.exists) {
+        myDocExists = true;
+        Object.assign(mine, snap.data().s || {});
+      }
+    } catch {
+      /* ignore, we'll learn on write */
+    }
   }
 
-  const handleWriteError = (e) => {
-    if (e && e.code === 'invalid_argument') { adapter.me.canWrite = false; adapter.onReadonly?.(); }
+  const handleWriteError = e => {
+    if (e && e.code === 'invalid_argument') {
+      adapter.me.canWrite = false;
+      adapter.onReadonly?.();
+    }
     throw e;
   };
 
@@ -50,53 +58,106 @@ export async function createArtifactAdapter() {
     start(h) {
       const unsub = [];
       let loaded = false;
-      const timer = setTimeout(() => { if (!loaded) h.status?.('slow'); }, 10000);
-      unsub.push(db.collection('strokes').onSnapshot(snap => {
-        if (!snap.metadata.fromCache) { loaded = true; clearTimeout(timer); h.status?.('ok'); }
-        const all = new Map();
-        for (const d of snap.docs) {
-          const s = (d.data() || {}).s || {};
-          for (const [id, raw] of Object.entries(s)) {
-            const st = cleanStroke({ ...raw, id });
-            if (st) { st.author = d.id; st.key = d.id + '/' + id; all.set(st.key, st); }
-          }
-        }
-        h.strokes(all);
-      }, e => { clearTimeout(timer); h.status?.('error', e); }));
-      unsub.push(db.doc('mod/hidden').onSnapshot(snap => {
-        const m = (snap.exists && snap.data().h) || {};
-        h.hidden(new Set(Object.keys(m).filter(k => m[k] === true)), new Set(Object.keys(m).filter(k => m[k] === false)));
-      }, () => {}));
-      unsub.push(db.doc('mod/banned').onSnapshot(snap => {
-        h.banned?.(new Set(Object.keys((snap.exists && snap.data().b) || {})));
-      }, () => {}));
-      unsub.push(db.doc('mod/config').onSnapshot(snap => {
-        h.config(snap.exists ? snap.data() : {});
-      }, () => {}));
-      unsub.push(db.collection('reports').onSnapshot(snap => {
-        const counts = new Map(), mineSet = new Set();
-        for (const d of snap.docs) {
-          for (const k of Object.keys((d.data() || {}).r || {})) {
-            counts.set(k, (counts.get(k) || 0) + 1);
-            if (d.id === uid) mineSet.add(k);
-          }
-        }
-        h.reports(counts, mineSet);
-      }, () => {}));
-      unsub.push(db.collection('people').onSnapshot(snap => {
-        h.people(snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) })));
-      }, () => {}));
+      const timer = setTimeout(() => {
+        if (!loaded) h.status?.('slow');
+      }, 10000);
+      unsub.push(
+        db.collection('strokes').onSnapshot(
+          snap => {
+            if (!snap.metadata.fromCache) {
+              loaded = true;
+              clearTimeout(timer);
+              h.status?.('ok');
+            }
+            const all = new Map();
+            for (const d of snap.docs) {
+              const s = (d.data() || {}).s || {};
+              for (const [id, raw] of Object.entries(s)) {
+                const st = cleanStroke({ ...raw, id });
+                if (st) {
+                  st.author = d.id;
+                  st.key = d.id + '/' + id;
+                  all.set(st.key, st);
+                }
+              }
+            }
+            h.strokes(all);
+          },
+          e => {
+            clearTimeout(timer);
+            h.status?.('error', e);
+          },
+        ),
+      );
+      unsub.push(
+        db.doc('mod/hidden').onSnapshot(
+          snap => {
+            const m = (snap.exists && snap.data().h) || {};
+            h.hidden(
+              new Set(Object.keys(m).filter(k => m[k] === true)),
+              new Set(Object.keys(m).filter(k => m[k] === false)),
+            );
+          },
+          () => {},
+        ),
+      );
+      unsub.push(
+        db.doc('mod/banned').onSnapshot(
+          snap => {
+            h.banned?.(new Set(Object.keys((snap.exists && snap.data().b) || {})));
+          },
+          () => {},
+        ),
+      );
+      unsub.push(
+        db.doc('mod/config').onSnapshot(
+          snap => {
+            h.config(snap.exists ? snap.data() : {});
+          },
+          () => {},
+        ),
+      );
+      unsub.push(
+        db.collection('reports').onSnapshot(
+          snap => {
+            const counts = new Map(),
+              mineSet = new Set();
+            for (const d of snap.docs) {
+              for (const k of Object.keys((d.data() || {}).r || {})) {
+                counts.set(k, (counts.get(k) || 0) + 1);
+                if (d.id === uid) mineSet.add(k);
+              }
+            }
+            h.reports(counts, mineSet);
+          },
+          () => {},
+        ),
+      );
+      unsub.push(
+        db.collection('people').onSnapshot(
+          snap => {
+            h.people(snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) })));
+          },
+          () => {},
+        ),
+      );
       return () => unsub.forEach(u => u());
     },
 
     async addStroke(stroke) {
       const { id, ...body } = stroke;
       mine[id] = body;
-      if (JSON.stringify(mine).length > DOC_LIMIT) { delete mine[id]; throw { code: 'my_limit' }; }
+      if (JSON.stringify(mine).length > DOC_LIMIT) {
+        delete mine[id];
+        throw { code: 'my_limit' };
+      }
       const ref = db.doc('strokes/' + uid);
       return queued(ref.path, async () => {
         if (myDocExists) await ref.update({ s: { [id]: body } });
-        else { await ref.set({ s: { ...mine } }); myDocExists = true; }
+        else {
+          await ref.set({ s: { ...mine } });
+          myDocExists = true;
+        }
       }).catch(handleWriteError);
     },
 
@@ -117,7 +178,10 @@ export async function createArtifactAdapter() {
     async setHidden(key, hidden) {
       const ref = db.doc('mod/hidden');
       return queued(ref.path, async () => {
-        if (!this.hiddenMap) { const s = await ref.get(); this.hiddenMap = (s.exists && { ...s.data().h }) || {}; }
+        if (!this.hiddenMap) {
+          const s = await ref.get();
+          this.hiddenMap = (s.exists && { ...s.data().h }) || {};
+        }
         this.hiddenMap[key] = hidden;
         await ref.set({ h: { ...this.hiddenMap } });
       });
@@ -126,8 +190,10 @@ export async function createArtifactAdapter() {
     async banAuthor(author) {
       const ref = db.doc('mod/banned');
       return queued(ref.path, async () => {
-        const snap = await ref.get(); const b = (snap.exists && { ...snap.data().b }) || {};
-        b[author] = Date.now(); await ref.set({ b });
+        const snap = await ref.get();
+        const b = (snap.exists && { ...snap.data().b }) || {};
+        b[author] = Date.now();
+        await ref.set({ b });
       });
     },
 
@@ -144,7 +210,12 @@ export async function createArtifactAdapter() {
 
   // load my previous reports so re-reporting keeps them
   if (uid) {
-    db.doc('reports/' + uid).get().then(s => { if (s.exists) Object.assign(adapter.myReports, s.data().r || {}); }).catch(() => {});
+    db.doc('reports/' + uid)
+      .get()
+      .then(s => {
+        if (s.exists) Object.assign(adapter.myReports, s.data().r || {});
+      })
+      .catch(() => {});
   }
   return adapter;
 }

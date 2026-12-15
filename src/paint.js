@@ -9,7 +9,10 @@ export const MAX_POINTS = 400;
 
 function hash(str) {
   let h = 2166136261;
-  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
   return h >>> 0;
 }
 
@@ -57,13 +60,18 @@ export function drawStroke(face, s, from = 0) {
     ctx.globalAlpha = 0.93;
     if (n === 1) {
       const [x, y] = toPx(face, p[0], p[1]);
-      ctx.beginPath(); ctx.arc(x, y, wpx / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, wpx / 2, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       ctx.beginPath();
       const st = Math.max(0, from - 1);
       const [sx, sy] = toPx(face, p[st * 2], p[st * 2 + 1]);
       ctx.moveTo(sx, sy);
-      for (let i = st + 1; i < n; i++) { const [x, y] = toPx(face, p[i * 2], p[i * 2 + 1]); ctx.lineTo(x, y); }
+      for (let i = st + 1; i < n; i++) {
+        const [x, y] = toPx(face, p[i * 2], p[i * 2 + 1]);
+        ctx.lineTo(x, y);
+      }
       ctx.stroke();
     }
   }
@@ -79,13 +87,21 @@ export function redrawFace(face, strokes) {
 
 // distance (cm) from point to nearest segment of a stroke
 export function strokeDistance(s, x, y) {
-  const p = s.p, n = p.length / 2;
+  const p = s.p,
+    n = p.length / 2;
   let best = Infinity;
   for (let i = 0; i < n; i++) {
-    const ax = p[i * 2], ay = p[i * 2 + 1];
-    if (i + 1 >= n) { best = Math.min(best, Math.hypot(x - ax, y - ay)); break; }
-    const bx = p[i * 2 + 2], by = p[i * 2 + 3];
-    const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+    const ax = p[i * 2],
+      ay = p[i * 2 + 1];
+    if (i + 1 >= n) {
+      best = Math.min(best, Math.hypot(x - ax, y - ay));
+      break;
+    }
+    const bx = p[i * 2 + 2],
+      by = p[i * 2 + 3];
+    const dx = bx - ax,
+      dy = by - ay,
+      l2 = dx * dx + dy * dy || 1;
     const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2));
     best = Math.min(best, Math.hypot(x - ax - dx * t, y - ay - dy * t));
   }
@@ -95,14 +111,21 @@ export function strokeDistance(s, x, y) {
 // sanitise a stroke coming from shared storage (untrusted)
 export function cleanStroke(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const f = Number(raw.f), w = Number(raw.w), b = Number(raw.b) || 0, t = Number(raw.t) || 0;
+  const f = Number(raw.f),
+    w = Number(raw.w),
+    b = Number(raw.b) || 0,
+    t = Number(raw.t) || 0;
   if (!Number.isInteger(f) || f < 0 || f > 63) return null;
   if (!Array.isArray(raw.p) || raw.p.length < 2 || raw.p.length > MAX_POINTS * 2) return null;
   const p = raw.p.map(v => Math.round(Number(v))).filter(v => Number.isFinite(v));
   if (p.length % 2) p.pop();
   return {
-    id: String(raw.id || '').slice(0, 40), f,
+    id: String(raw.id || '').slice(0, 40),
+    f,
     c: /^#[0-9a-fA-F]{6}$/.test(raw.c) ? raw.c : '#ffffff',
-    w: Math.max(0.5, Math.min(40, w || 3)), b: [0, 1, 2].includes(b) ? b : 0, p, t,
+    w: Math.max(0.5, Math.min(40, w || 3)),
+    b: [0, 1, 2].includes(b) ? b : 0,
+    p,
+    t,
   };
 }

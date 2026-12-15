@@ -3,7 +3,12 @@ import { build } from 'esbuild';
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const r = await build({ entryPoints: ['scripts/export-entry.js'], bundle: true, format: 'iife', write: false });
+const r = await build({
+  entryPoints: ['scripts/export-entry.js'],
+  bundle: true,
+  format: 'iife',
+  write: false,
+});
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.setContent('<html><body></body></html>');

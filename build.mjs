@@ -8,13 +8,27 @@ const tpl = readFileSync('src/template.html', 'utf8');
 const css = readFileSync('src/style.css', 'utf8');
 
 async function bundle(entry) {
-  const r = await build({ entryPoints: [entry], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none' });
+  const r = await build({
+    entryPoints: [entry],
+    bundle: true,
+    minify: true,
+    format: 'iife',
+    target: 'es2020',
+    write: false,
+    legalComments: 'none',
+  });
   return r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 }
 
 function page(js, config, meta = '') {
-  const cfg = config ? `<script>window.JUNCTION_CONFIG=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>` : '';
-  return tpl.replace('/*CSS*/', () => css).replace('<!--CONFIG-->', () => cfg).replace('<!--META-->', () => meta).replace('/*JS*/', () => js);
+  const cfg = config
+    ? `<script>window.JUNCTION_CONFIG=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>`
+    : '';
+  return tpl
+    .replace('/*CSS*/', () => css)
+    .replace('<!--CONFIG-->', () => cfg)
+    .replace('<!--META-->', () => meta)
+    .replace('/*JS*/', () => js);
 }
 const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
@@ -31,7 +45,8 @@ const webCfg = {
 };
 const site = (env.SITE_URL || 'https://junction-public.vercel.app').replace(/\/$/, '');
 const title = 'Junction / Public';
-const desc = 'Оставьте свой след на виртуальной стене по мотивам скульптуры Ричарда Серры «Junction» — коллективное произведение жителей Алматы и не только. · Ричард Серраның «Junction» мүсіні негізіндегі ортақ қабырғаға өз ізіңізді қалдырыңыз.';
+const desc =
+  'Оставьте свой след на виртуальной стене по мотивам скульптуры Ричарда Серры «Junction» — коллективное произведение жителей Алматы и не только. · Ричард Серраның «Junction» мүсіні негізіндегі ортақ қабырғаға өз ізіңізді қалдырыңыз.';
 const meta = [
   `<meta property="og:type" content="website">`,
   `<meta property="og:title" content="${esc(title)}">`,
