@@ -13,9 +13,10 @@ test('says that marks stay in this browser', async () => {
   assert.equal(await page.evaluate(() => document.getElementById('status').classList.contains('warn')), true);
 });
 
-test('shows the joystick on touch screens', async () => {
+test('shows the move and look joysticks on touch screens', async () => {
   await page.tap('#btnEnter');
   assert.equal(await page.isVisible('#joy'), true);
+  assert.equal(await page.isVisible('#joyLook'), true);
 });
 
 test('drawing works offline', async () => {
@@ -29,6 +30,9 @@ test('drawing works offline', async () => {
   ]);
   await page.waitForFunction(() => window.__junction.state.visibleAll.length === 1);
   assert.match((await visibleKeys(page))[0], /^local\//);
+  // the first mark asks for a profile: skip it
+  await page.waitForSelector('#profile', { state: 'visible' });
+  await page.tap('#pSkip');
 });
 
 test('the header is one compact row on a phone', async () => {
@@ -43,7 +47,6 @@ test('the header is one compact row on a phone', async () => {
 });
 
 test('you can wipe your offline marks', async () => {
-  if (await page.isVisible('#profile')) await page.tap('#pSkip');
   await page.evaluate(() => document.getElementById('aboutLink').click());
   await page.tap('#btnDeleteMine');
   await page.tap('#btnDeleteMine');

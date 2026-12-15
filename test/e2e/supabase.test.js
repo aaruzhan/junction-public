@@ -12,12 +12,12 @@ const app = await openApp({ target: 'web', headScript: fakeConfigScript(), setup
 const { page } = app;
 after(() => app.close());
 // waits for a condition on the fake database (test side)
-const until = async (fn, ms = 10000) => {
+const until = async (fn, ms = 30000) => {
   for (const end = Date.now() + ms; !fn(); await new Promise(r => setTimeout(r, 50)))
     if (Date.now() > end) throw new Error('timed out');
 };
 const waitVisible = n =>
-  page.waitForFunction(k => window.__junction.state.visibleAll.length === k, n, { timeout: 10000 });
+  page.waitForFunction(k => window.__junction.state.visibleAll.length === k, n, { timeout: 30000 });
 
 test('first load comes from the snapshot, not one big query per visitor', async () => {
   await waitVisible(1);
@@ -90,7 +90,7 @@ test('you can delete everything you made', async () => {
   assert.equal(await page.textContent('#myId'), me);
   await page.click('#btnDeleteMine');
   assert.match(await page.textContent('#btnDeleteMine'), /sure/i); // asks first
-  await Promise.all([page.waitForEvent('load', { timeout: 10000 }), page.click('#btnDeleteMine')]);
+  await Promise.all([page.waitForEvent('load', { timeout: 60000 }), page.click('#btnDeleteMine')]);
   assert.ok(fake.calls.some(c => c.path === '/rest/v1/rpc/delete_my_data' && c.uid === me));
   assert.equal(fake.db.people.length, 0);
   assert.ok(fake.db.strokes.filter(s => s.author === me).every(s => s.deleted));
@@ -102,19 +102,27 @@ test('you can delete everything you made', async () => {
 test('when sign-in is busy, you can look around and drawing turns on after a retry', async () => {
   const busy = createFakeSupabase({ failSignups: 2 });
   busy.addStroke();
-  const b = await openApp({ target: 'web', headScript: fakeConfigScript(), setup: c => busy.install(c) });
+  // remember that the warning was shown: on a slow machine the retries can succeed before the page
+  // has finished loading, so the warning may be gone by the time the test looks
+  const sawWarn = `document.addEventListener('DOMContentLoaded', () => {
+    const el = document.getElementById('status');
+    new MutationObserver(() => {
+      if (!el.hidden && el.classList.contains('warn')) window.__sawWarn = true;
+    }).observe(el, { attributes: true });
+  });`;
+  const b = await openApp({
+    target: 'web',
+    headScript: fakeConfigScript() + sawWarn,
+    setup: c => busy.install(c),
+  });
   try {
     await b.page.waitForFunction(() => window.__junction.state.visibleAll.length === 1, null, {
-      timeout: 10000,
+      timeout: 30000,
     });
-    await b.page.waitForFunction(
-      () =>
-        !document.getElementById('status').hidden &&
-        document.getElementById('status').classList.contains('warn'),
-    );
+    await b.page.waitForFunction(() => window.__sawWarn === true, null, { timeout: 30000 });
     // the retries succeed: the warning goes and drawing works
     await b.page.waitForFunction(() => !document.getElementById('status').classList.contains('warn'), null, {
-      timeout: 15000,
+      timeout: 30000,
     });
     await b.page.click('#btnEnter');
     await standAtWall(b.page);

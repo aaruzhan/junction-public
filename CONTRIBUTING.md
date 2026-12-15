@@ -35,6 +35,10 @@ npm test
 npm run test:e2e
 ```
 
+The browser tests render WebGL in software. To see how they fare on a slow CI runner, slow the CPU down:
+`E2E_SLOW=6 npm run test:e2e` runs Chromium six times slower. Tests should wait for conditions
+(`waitForFunction`, `waitForSelector`), never for fixed times.
+
 - Keep pull requests focused on one change, and explain *why* in the description.
 - Add or update tests for behaviour changes. Pure logic belongs in a DOM-free module with a unit test in
   `test/unit/`; user-facing flows go in `test/e2e/`.

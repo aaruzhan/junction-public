@@ -24,6 +24,13 @@ export async function openApp({ target = 'artifact', headScript = '', device, vi
   );
   if (setup) await setup(context);
   const page = await context.newPage();
+  page.setDefaultTimeout(90000);
+  // E2E_SLOW=6 slows the CPU down six times, to see how the tests fare on a slow CI runner
+  const slow = Number(process.env.E2E_SLOW);
+  if (slow > 1) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: slow });
+  }
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('file://' + file);

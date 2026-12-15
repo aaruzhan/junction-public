@@ -46,10 +46,20 @@ test('drawing too far from the wall is refused', async () => {
 test('tapping a far wall in draw mode walks you up to it', async () => {
   const before = await page.evaluate(() => window.__junction.walker.z);
   await page.mouse.click(640, 400);
-  await page.waitForTimeout(1000);
-  const after = await page.evaluate(() => window.__junction.walker.z);
-  assert.ok(Math.abs(after - before) > 1, `walker should move (z ${before} -> ${after})`);
   assert.match(await page.textContent('#toast'), /drag on the wall/i);
+  await page.waitForFunction(z0 => Math.abs(window.__junction.walker.z - z0) > 1, before, { timeout: 60000 });
+  // then wait for the walk to finish: z the same for three checks a second apart (slow runners
+  // can take a few hundred ms per frame, so a shorter gap could catch the walk mid-step)
+  await page.waitForFunction(
+    () => {
+      const z = window.__junction.walker.z;
+      window.__stillZ = window.__lastZ === z ? (window.__stillZ || 0) + 1 : 0;
+      window.__lastZ = z;
+      return window.__stillZ >= 2;
+    },
+    null,
+    { polling: 1000, timeout: 60000 },
+  );
   // and now drawing works from here
   await drag(page, zigzag.slice(0, 5));
   await page.waitForFunction(() => Object.keys(window.__store.get('strokes/u1').s).length === 2);
