@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Junction / Public</title>
+<meta name="description" content="A collective, virtual wall after Richard Serra's Junction (2011) at the Almaty Museum of Arts. Walk through it and leave your mark.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23f4f1ec%22/%3E%3Cpath d=%22M14 50 Q20 14 32 12 Q44 14 50 50%22 fill=%22none%22 stroke=%22%23a4502a%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M22 40 q6-8 12 0 t10 0%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%223.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<!--META-->
+<style>/*CSS*/</style>
+<!--CONFIG-->
+</head>
+<body>
+<div id="app">
+  <canvas id="gl"></canvas>
+  <div id="loading" class="loading"><div class="spinner"></div><span data-t="loading"></span></div>
+  <div id="nogl" class="loading" hidden><span data-t="noWebgl"></span></div>
+
+  <header class="bar top">
+    <div class="brand"><b data-t="title"></b><span data-t="subtitle"></span></div>
+    <div class="right">
+      <span id="here" class="pill" hidden></span>
+      <div class="langs" role="group" aria-label="Language">
+        <button data-lang="kk">ҚАЗ</button><button data-lang="ru">РУС</button><button data-lang="en">ENG</button>
+      </div>
+      <button id="btnInfo" class="ghost" aria-label="About">?</button>
+      <button id="btnStats" class="ghost" data-t="stats"></button>
+      <button id="btnAdmin" class="ghost" data-t="admin" hidden></button>
+    </div>
+  </header>
+
+  <div id="status" class="status" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+  <div id="crosshair"></div>
+
+  <footer class="bar bottom" id="toolbar">
+    <div class="modes" role="group">
+      <button data-mode="walk" class="on" data-t="walk"></button>
+      <button data-mode="draw" data-t="draw"></button>
+      <button data-mode="report" data-t="report"></button>
+      <button data-mode="erase" data-t="erase" hidden></button>
+    </div>
+    <div class="tools" id="tools">
+      <div class="swatches" id="swatches"></div>
+      <div class="brushes" role="group">
+        <button data-brush="0" class="on" data-t="marker"></button>
+        <button data-brush="1" data-t="spray"></button>
+        <button data-brush="2" data-t="chalk"></button>
+      </div>
+      <label class="size"><span data-t="size"></span><input id="size" type="range" min="1" max="24" value="4"></label>
+      <button id="btnUndo" data-t="undo"></button>
+    </div>
+  </footer>
+
+  <div id="joy" class="joy" hidden><div class="knob"></div></div>
+
+  <div id="tlbar" class="tlbar" hidden>
+    <span id="tlDate"></span>
+    <button id="btnBack" data-t="back"></button>
+  </div>
+
+  <!-- intro -->
+  <div class="modal" id="intro">
+    <div class="card">
+      <h1 data-t="title"></h1>
+      <p class="sub" data-t="subtitle"></p>
+      <p data-t="intro"></p>
+      <p class="howto" data-t="howto"></p>
+      <p class="delay" id="introDelay"></p>
+      <p class="credit"><span data-t="credit"></span> <a href="#about" id="aboutLink" data-t="aboutLink"></a></p>
+      <div class="row">
+        <div class="langs" role="group">
+          <button data-lang="kk">ҚАЗ</button><button data-lang="ru">РУС</button><button data-lang="en">ENG</button>
+        </div>
+        <button id="btnEnter" class="primary" data-t="enter"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- about & privacy -->
+  <div class="modal" id="about" hidden>
+    <div class="card">
+      <div class="phead"><h2 data-t="aboutTitle"></h2><button class="ghost x" id="aboutClose" aria-label="Close">&times;</button></div>
+      <p data-t="aboutWhat"></p>
+      <h3 data-t="howTitle"></h3><p data-t="aboutHow"></p>
+      <h3 data-t="rulesTitle"></h3><p data-t="aboutRules"></p>
+      <h3 data-t="privacyTitle"></h3><p data-t="aboutPrivacy"></p>
+      <div id="contactBox" hidden><h3 data-t="contactTitle"></h3><p id="contactText"></p></div>
+      <p class="credit" data-t="credit"></p>
+      <div class="row end"><div class="langs" role="group"><button data-lang="kk">ҚАЗ</button><button data-lang="ru">РУС</button><button data-lang="en">ENG</button></div></div>
+    </div>
+  </div>
+
+  <!-- profile -->
+  <div class="modal" id="profile" hidden>
+    <form class="card" id="profileForm">
+      <h2 data-t="profileTitle"></h2>
+      <label><span data-t="profileCity"></span><input id="pCity" maxlength="60" autocomplete="address-level2"></label>
+      <label><span data-t="profileQuote"></span><textarea id="pQuote" maxlength="280" rows="3"></textarea></label>
+      <div class="row end">
+        <button type="button" id="pSkip" class="ghost" data-t="skip"></button>
+        <button type="submit" class="primary" data-t="save"></button>
+      </div>
+    </form>
+  </div>
+
+  <!-- stats -->
+  <aside class="panel" id="statsPanel" hidden>
+    <div class="phead"><h2 data-t="stats"></h2><button class="ghost x" data-close>&times;</button></div>
+    <div class="nums"><div><b id="nMarks">0</b><span data-t="marks"></span></div><div><b id="nPeople">0</b><span data-t="people"></span></div></div>
+    <div class="row wrap">
+      <button id="btnTimelapse" class="primary" data-t="timelapse"></button>
+      <button id="btnOverview" data-t="overview"></button>
+      <button id="btnSnapshot" data-t="snapshot" hidden></button>
+    </div>
+    <h3 data-t="cities"></h3><ol id="cityList" class="list"></ol>
+    <h3 data-t="voices"></h3><ul id="quoteList" class="quotes"></ul>
+    <p class="muted small"><span data-t="yourId"></span>: <code id="myId"></code></p>
+  </aside>
+
+  <!-- admin -->
+  <aside class="panel" id="adminPanel" hidden>
+    <div class="phead"><h2 data-t="admin"></h2><button class="ghost x" data-close>&times;</button></div>
+    <label class="inline"><span data-t="delay"></span><input id="delayIn" type="number" min="0" max="1440" step="1"><button id="btnDelay" data-t="apply"></button></label>
+    <div class="row wrap"><button id="btnExport" data-t="exportCsv" hidden></button></div>
+    <h3 data-t="reportedList"></h3><ul id="repList" class="list mod"></ul>
+    <h3 data-t="pending"></h3><ul id="pendList" class="list mod"></ul>
+    <h3 data-t="recent"></h3><ul id="recentList" class="list mod"></ul>
+    <h3 data-t="hidden"></h3><ul id="hidList" class="list mod"></ul>
+  </aside>
+</div>
+<script>/*JS*/</script>
+</body>
+</html>
