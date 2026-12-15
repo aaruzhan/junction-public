@@ -99,7 +99,7 @@ performance on low-end phones. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get st
 
 ## License
 
-LICENSE_PLACEHOLDER
+[MIT](LICENSE). Visitors' marks on the live site belong to the people who made them.
 
 ## Acknowledgements
 

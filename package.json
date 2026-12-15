@@ -12,12 +12,11 @@
     "format": "prettier --write .",
     "sim": "node sim/server.mjs"
   },
-  "license": "UNLICENSED",
+  "license": "MIT",
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "three": "^0.170.0"
   },
-  "private": true,
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "esbuild": "^0.28.2",
@@ -37,5 +36,6 @@
   "homepage": "https://junction-public.vercel.app",
   "bugs": {
     "url": "https://github.com/aaruzhan/junction-public/issues"
-  }
+  },
+  "private": true
 }
