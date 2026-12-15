@@ -6,6 +6,8 @@
 -- look closer to a real marker or spray can. Marks made before that are halved to match.
 
 create table if not exists migrations_done (name text primary key, at timestamptz not null default now());
+-- bookkeeping only: no rules, so visitors' browsers can neither read nor change it
+alter table migrations_done enable row level security;
 
 do $$
 begin
