@@ -1,0 +1,51 @@
+// Shared setup for the browser tests: opens a built page in headless Chromium (software WebGL).
+import { chromium, devices } from 'playwright';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const dir = mkdtempSync(join(tmpdir(), 'junction-e2e-'));
+const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+
+export const MOCK = readFileSync(new URL('../fixtures/mock-claude.js', import.meta.url), 'utf8');
+
+// Writes dist/<target>/index.html with `headScript` injected first in <head>, and opens it.
+export async function openApp({ target = 'artifact', headScript = '', device, viewport } = {}) {
+  const html = readFileSync(`dist/${target}/index.html`, 'utf8').replace(
+    '<head>',
+    () => `<head><script>${headScript}</script>`,
+  );
+  const file = join(dir, `${target}-${Math.random().toString(36).slice(2)}.html`);
+  writeFileSync(file, html);
+  const browser = await chromium.launch({ args: ARGS });
+  const context = await browser.newContext(
+    device ? devices[device] : { viewport: viewport || { width: 1280, height: 800 } },
+  );
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto('file://' + file);
+  await page.waitForFunction(() => window.__junction && document.getElementById('loading').hidden, null, {
+    timeout: 30000,
+  });
+  return { browser, page, errors, close: () => browser.close() };
+}
+
+// Puts the visitor in front of the south outer plate, close enough to draw.
+export async function standAtWall(page) {
+  await page.evaluate(() => {
+    const w = window.__junction.walker;
+    Object.assign(w, { x: 0, z: 11.2, yaw: 0, pitch: 0 });
+    w.apply();
+  });
+}
+
+export async function drag(page, points) {
+  await page.mouse.move(...points[0]);
+  await page.mouse.down();
+  for (const p of points.slice(1)) await page.mouse.move(...p, { steps: 1 });
+  await page.mouse.up();
+}
+
+export const visibleKeys = page =>
+  page.evaluate(() => window.__junction.state.visibleAll.map(s => s.key).sort());

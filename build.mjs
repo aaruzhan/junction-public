@@ -1,63 +1,92 @@
-// Bundles everything into ONE self-contained HTML file per target.
-//   node build.mjs            -> dist/artifact/index.html and dist/web/index.html
-// The web build reads SUPABASE_URL, SUPABASE_ANON_KEY, DELAY_MINUTES (default 0), CONTACT, TURNSTILE_SITE_KEY, SITE_URL.
+// Bundles the app into ONE self-contained HTML file per target:
+//
+//   dist/web/index.html       public website, stores marks in Supabase
+//   dist/artifact/index.html  Claude artifact, stores marks in the artifact's shared database
+//
+// The web build is configured with environment variables (see .env.example).
 import { build } from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from 'node:fs';
 
-const tpl = readFileSync('src/template.html', 'utf8');
+const env = process.env;
+
+// ---------- site metadata (used for link previews on the web build) ----------
+const TITLE = 'Junction / Public';
+const DESCRIPTION =
+  'Оставьте свой след на виртуальной стене по мотивам скульптуры Ричарда Серры «Junction» — коллективное произведение жителей Алматы и не только. · Ричард Серраның «Junction» мүсіні негізіндегі ортақ қабырғаға өз ізіңізді қалдырыңыз.';
+// Absolute site URL for preview images. On Vercel it is detected automatically.
+const SITE_URL = (
+  env.SITE_URL || (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+).replace(/\/$/, '');
+
+// ---------- helpers ----------
+const template = readFileSync('src/template.html', 'utf8');
 const css = readFileSync('src/style.css', 'utf8');
+const escapeAttr = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 async function bundle(entry) {
-  const r = await build({
+  const result = await build({
     entryPoints: [entry],
     bundle: true,
     minify: true,
     format: 'iife',
     target: 'es2020',
     write: false,
-    legalComments: 'none',
+    legalComments: 'eof', // keep the licence notices of bundled libraries (three.js, supabase-js)
   });
-  return r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+  return result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 }
 
-function page(js, config, meta = '') {
+function page(js, { config, meta = '' } = {}) {
   const cfg = config
     ? `<script>window.JUNCTION_CONFIG=${JSON.stringify(config).replace(/</g, '\\u003c')};</script>`
     : '';
-  return tpl
+  return template
     .replace('/*CSS*/', () => css)
     .replace('<!--CONFIG-->', () => cfg)
     .replace('<!--META-->', () => meta)
     .replace('/*JS*/', () => js);
 }
-const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+function webMeta() {
+  const tags = [
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:title" content="${escapeAttr(TITLE)}">`,
+    `<meta property="og:description" content="${escapeAttr(DESCRIPTION)}">`,
+    `<meta name="theme-color" content="#e7e3dd">`,
+  ];
+  if (SITE_URL) {
+    tags.push(
+      `<meta property="og:url" content="${escapeAttr(SITE_URL)}/">`,
+      `<meta property="og:image" content="${escapeAttr(SITE_URL)}/og.png">`,
+      `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
+      `<meta name="twitter:card" content="summary_large_image">`,
+    );
+  }
+  // Cookie-free visit counts, only when deployed on Vercel (enable Web Analytics in the Vercel project).
+  if (env.VERCEL || env.VERCEL_ANALYTICS)
+    tags.push(`<script defer src="/_vercel/insights/script.js"></script>`);
+  return tags.join('\n');
+}
+
+// ---------- build ----------
 mkdirSync('dist/artifact', { recursive: true });
 mkdirSync('dist/web', { recursive: true });
+
 writeFileSync('dist/artifact/index.html', page(await bundle('src/entry-artifact.js')));
-const env = process.env;
-const webCfg = {
+
+const webConfig = {
   supabaseUrl: env.SUPABASE_URL || '',
   supabaseAnonKey: env.SUPABASE_ANON_KEY || '',
   delayMs: Number(env.DELAY_MINUTES || 0) * 60000,
   contact: env.CONTACT || '',
   turnstileSiteKey: env.TURNSTILE_SITE_KEY || '',
 };
-const site = (env.SITE_URL || 'https://junction-public.vercel.app').replace(/\/$/, '');
-const title = 'Junction / Public';
-const desc =
-  'Оставьте свой след на виртуальной стене по мотивам скульптуры Ричарда Серры «Junction» — коллективное произведение жителей Алматы и не только. · Ричард Серраның «Junction» мүсіні негізіндегі ортақ қабырғаға өз ізіңізді қалдырыңыз.';
-const meta = [
-  `<meta property="og:type" content="website">`,
-  `<meta property="og:title" content="${esc(title)}">`,
-  `<meta property="og:description" content="${esc(desc)}">`,
-  `<meta property="og:url" content="${esc(site)}/">`,
-  `<meta property="og:image" content="${esc(site)}/og.png">`,
-  `<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">`,
-  `<meta name="twitter:card" content="summary_large_image">`,
-  `<meta name="theme-color" content="#e7e3dd">`,
-  `<script defer src="/_vercel/insights/script.js"></script>`, // cookie-free visit counts (enable Web Analytics in Vercel)
-].join('\n');
-writeFileSync('dist/web/index.html', page(await bundle('src/entry-web.js'), webCfg, meta));
+writeFileSync(
+  'dist/web/index.html',
+  page(await bundle('src/entry-web.js'), { config: webConfig, meta: webMeta() }),
+);
 if (existsSync('assets/og.png')) copyFileSync('assets/og.png', 'dist/web/og.png');
-console.log('built dist/artifact/index.html and dist/web/index.html');
+
+if (!webConfig.supabaseUrl)
+  console.log('note: SUPABASE_URL is not set, so the web build runs in offline mode');
+console.log('built dist/web/index.html and dist/artifact/index.html');

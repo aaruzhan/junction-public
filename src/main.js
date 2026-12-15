@@ -1,91 +1,15 @@
 import * as THREE from 'three';
 import { buildSculpture, makeRustTexture, makeFloorTexture } from './sculpture.js';
-import { drawStroke, redrawFace, strokeDistance, MAX_POINTS } from './paint.js';
+import { drawStroke, redrawFace, strokeDistance, strokeCentroid, MAX_POINTS } from './paint.js';
 import { Walker, attachJoystick } from './controls.js';
-import { T, LANGS, pickLang } from './i18n.js';
+import { T, pickLang } from './i18n.js';
+import { CFG, REACH, AUTO_HIDE, COLORS } from './config.js';
+import { isVisible } from './visibility.js';
+import { topCities } from './cities.js';
+import { relativeTime, toCsv } from './format.js';
 import { createLocalAdapter } from './storage/local.js';
 
-const REACH = 3.0; // metres: you have to walk up to the wall
-const AUTO_HIDE = 3; // reports before a mark is hidden for everyone
-const COLORS = [
-  '#ffffff',
-  '#111111',
-  '#e23b2e',
-  '#f2c230',
-  '#1f8fd8',
-  '#00a6a0',
-  '#3db34a',
-  '#e46aa8',
-  '#7a4bd0',
-];
 const $ = id => document.getElementById(id);
-// "Алматы", "almaty" and "Almaty " count as one city in the stats
-const TR = {
-  а: 'a',
-  ә: 'a',
-  б: 'b',
-  в: 'v',
-  г: 'g',
-  ғ: 'g',
-  д: 'd',
-  е: 'e',
-  ё: 'e',
-  ж: 'zh',
-  з: 'z',
-  и: 'i',
-  й: 'y',
-  к: 'k',
-  қ: 'k',
-  л: 'l',
-  м: 'm',
-  н: 'n',
-  ң: 'n',
-  о: 'o',
-  ө: 'o',
-  п: 'p',
-  р: 'r',
-  с: 's',
-  т: 't',
-  у: 'u',
-  ұ: 'u',
-  ү: 'u',
-  ф: 'f',
-  х: 'h',
-  һ: 'h',
-  ц: 'ts',
-  ч: 'ch',
-  ш: 'sh',
-  щ: 'sh',
-  ъ: '',
-  ы: 'y',
-  і: 'i',
-  ь: '',
-  э: 'e',
-  ю: 'yu',
-  я: 'ya',
-};
-const ALIAS = {
-  alma: 'almaty',
-  'alma-ata': 'almaty',
-  almaata: 'almaty',
-  nursultan: 'astana',
-  'nur-sultan': 'astana',
-  karagandy: 'karaganda',
-  karaganda: 'karaganda',
-  chimkent: 'shymkent',
-};
-function cityKey(c) {
-  const k = c
-    .toLowerCase()
-    .replace(/[\s.,]+$/g, '')
-    .trim()
-    .split('')
-    .map(ch => TR[ch] ?? ch)
-    .join('')
-    .replace(/[^a-z0-9-]/g, '');
-  return ALIAS[k] || k;
-}
-const CFG = window.JUNCTION_CONFIG || {};
 
 export async function start(adapterFactories) {
   // ---------- language ----------
@@ -212,19 +136,10 @@ export async function start(adapterFactories) {
     visibleAll: [],
   };
   const optimistic = new Map(); // my marks not yet confirmed by the backend
+  const hiddenGhosts = new Map(); // keep data of hidden marks so admins can restore them
   let adapter = null,
     me = { id: null, isAdmin: false, canWrite: false };
   let storeState = 'connecting';
-
-  function isVisible(s, now) {
-    if (S.hidden.has(s.key)) return false;
-    if (S.banned.has(s.author)) return false;
-    const mine = s.author === me.id;
-    if (!mine && S.myReports.has(s.key)) return false;
-    if (!mine && (S.reportCounts.get(s.key) || 0) >= AUTO_HIDE && !S.restored.has(s.key)) return false;
-    if (mine || me.isAdmin) return true;
-    return now - s.t >= S.delayMs;
-  }
 
   // ---------- painting the walls ----------
   const drawn = new Map(); // faceId -> keys in drawn order
@@ -232,11 +147,11 @@ export async function start(adapterFactories) {
   let cinema = null; // 'timelapse' | 'overview' | null
 
   function refresh() {
-    const now = Date.now();
+    const view = { ...S, me, now: Date.now() };
     const byFace = new Map();
     const all = [];
     for (const s of S.strokes.values()) {
-      if (!isVisible(s, now) || !faces[s.f]) continue;
+      if (!isVisible(s, view) || !faces[s.f]) continue;
       all.push(s);
       if (!byFace.has(s.f)) byFace.set(s.f, []);
       byFace.get(s.f).push(s);
@@ -587,14 +502,7 @@ export async function start(adapterFactories) {
     canvas.focus?.();
   });
 
-  const ago = ms => {
-    const s = Math.max(0, (Date.now() - ms) / 1000);
-    const rtf = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' });
-    if (s < 60) return rtf.format(-Math.round(s), 'second');
-    if (s < 3600) return rtf.format(-Math.round(s / 60), 'minute');
-    if (s < 86400) return rtf.format(-Math.round(s / 3600), 'hour');
-    return rtf.format(-Math.round(s / 86400), 'day');
-  };
+  const ago = ms => relativeTime(ms, lang);
   const li = text => {
     const el = document.createElement('li');
     el.textContent = text;
@@ -671,20 +579,9 @@ export async function start(adapterFactories) {
       const authors = new Set(S.visibleAll.map(s => s.author));
       S.people.forEach(p => authors.add(p.id));
       $('nPeople').textContent = authors.size;
-      const cities = new Map();
-      for (const p of S.people) {
-        const c = String(p.city || '')
-          .trim()
-          .slice(0, 60);
-        if (!c) continue;
-        const k = cityKey(c);
-        const e = cities.get(k) || { name: c.charAt(0).toLocaleUpperCase() + c.slice(1), n: 0 };
-        e.n++;
-        cities.set(k, e);
-      }
       const cl = $('cityList');
       cl.replaceChildren();
-      const top = [...cities.values()].sort((a, b) => b.n - a.n).slice(0, 12);
+      const top = topCities(S.people);
       if (!top.length) cl.append(li(t('none')));
       top.forEach(c => cl.append(li(`${c.name} — ${c.n}`)));
       const ql = $('quoteList');
@@ -749,7 +646,6 @@ export async function start(adapterFactories) {
       );
     }
   }
-  const hiddenGhosts = new Map(); // keep data of hidden marks so admins can restore them
 
   $('btnDelay').addEventListener('click', () => {
     const m = Math.max(0, Math.min(1440, Number($('delayIn').value) || 0));
@@ -761,15 +657,9 @@ export async function start(adapterFactories) {
 
   function goTo(s) {
     const face = faces[s.f];
-    let cx = 0,
-      cy = 0;
-    const n = s.p.length / 2;
-    for (let i = 0; i < n; i++) {
-      cx += s.p[i * 2];
-      cy += s.p[i * 2 + 1];
-    }
-    const sNorm = cx / n / 100 / face.L,
-      h = cy / n / 100;
+    const c = strokeCentroid(s);
+    const sNorm = c.x / 100 / face.L,
+      h = c.y / 100;
     const target = face.pos(Math.min(1, Math.max(0, sNorm)), h);
     const nr = face.nrm(sNorm);
     walker.x = target.x + nr.x * 2.2;
@@ -863,35 +753,15 @@ export async function start(adapterFactories) {
     );
   });
   $('btnExport').addEventListener('click', () => {
-    const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-    const rows = [
-      ['key', 'author', 'face', 'color', 'width_cm', 'brush', 'points', 'created', 'hidden', 'reports'].join(
-        ',',
-      ),
-    ];
-    for (const s of S.strokes.values())
-      rows.push(
-        [
-          s.key,
-          s.author,
-          s.f,
-          s.c,
-          s.w,
-          s.b,
-          s.p.length / 2,
-          new Date(s.t).toISOString(),
-          S.hidden.has(s.key),
-          S.reportCounts.get(s.key) || 0,
-        ]
-          .map(q)
-          .join(','),
-      );
-    rows.push('', ['participant', 'city', 'quote', 'lang', 'joined'].join(','));
-    for (const p of S.people)
-      rows.push([p.id, p.city, p.quote, p.lang, p.t ? new Date(p.t).toISOString() : ''].map(q).join(','));
+    const csv = toCsv({
+      strokes: S.strokes.values(),
+      hidden: S.hidden,
+      reportCounts: S.reportCounts,
+      people: S.people,
+    });
     saveFile(
       `junction-public-data-${new Date().toISOString().slice(0, 10)}.csv`,
-      new Blob(['﻿' + rows.join('\n')], { type: 'text/csv' }),
+      new Blob([csv], { type: 'text/csv' }),
     );
   });
 
@@ -978,14 +848,7 @@ export async function start(adapterFactories) {
         const cur = tl.list[tl.i - 1];
         if (!tl.shot || (cur.f !== tl.shot.f && now - tl.shot.at > 1800)) {
           const F = faces[cur.f];
-          let cx = 0,
-            cy = 0;
-          const n = cur.p.length / 2;
-          for (let i = 0; i < n; i++) {
-            cx += cur.p[i * 2];
-            cy += cur.p[i * 2 + 1];
-          }
-          const sN = Math.min(0.95, Math.max(0.05, cx / n / 100 / F.L));
+          const sN = Math.min(0.95, Math.max(0.05, strokeCentroid(cur).x / 100 / F.L));
           const target = F.pos(sN, 1.6);
           tl.shot = { f: cur.f, at: now, target, cam: viewpointFor(target, F.nrm(sN)) };
           tl.cam.copy(tl.shot.cam);

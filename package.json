@@ -3,9 +3,14 @@
   "version": "1.0.0",
   "description": "A collective virtual wall after Richard Serra’s Junction (2011)",
   "scripts": {
-    "build": "node build.mjs",
+    "build": "node --env-file-if-exists=.env build.mjs",
     "export-glb": "node scripts/export-glb.mjs",
-    "test": "node test/run.mjs mock && node test/visibility.mjs"
+    "test": "node --test \"test/unit/*.test.js\"",
+    "start": "npm run build && node scripts/serve.mjs",
+    "test:e2e": "npm run build && node --test --test-concurrency=1 \"test/e2e/*.test.js\"",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "sim": "node sim/server.mjs"
   },
   "author": "",
   "license": "UNLICENSED",
@@ -24,6 +29,6 @@
   },
   "type": "module",
   "engines": {
-    "node": ">=20"
+    "node": ">=22.9"
   }
 }

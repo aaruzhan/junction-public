@@ -161,7 +161,6 @@ export function buildSculpture(rustTexture) {
       const a = i * 2;
       edgeIdx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
-    const capBase = edgePos.length / 3;
     for (const s of [0, 1]) {
       const pts = [
         at(s, 0, PLATE_THICK / 2),
@@ -173,7 +172,6 @@ export function buildSculpture(rustTexture) {
       pts.forEach(v => edgePos.push(v.x, v.y, v.z));
       edgeIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
     }
-    void capBase;
     const gEdge = new THREE.BufferGeometry();
     gEdge.setAttribute('position', new THREE.Float32BufferAttribute(edgePos, 3));
     gEdge.setIndex(edgeIdx);

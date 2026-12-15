@@ -129,3 +129,15 @@ export function cleanStroke(raw) {
     t,
   };
 }
+
+// average position of a stroke's points, in cm on its face
+export function strokeCentroid(s) {
+  const n = s.p.length / 2;
+  let x = 0,
+    y = 0;
+  for (let i = 0; i < n; i++) {
+    x += s.p[i * 2];
+    y += s.p[i * 2 + 1];
+  }
+  return { x: x / n, y: y / n };
+}

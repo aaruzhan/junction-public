@@ -5,11 +5,17 @@ export default [
   { ignores: ['dist/', 'node_modules/', 'sim/out/'] },
   js.configs.recommended,
   {
-    files: ['src/**/*.js', 'scripts/export-entry.js', 'test/fixtures/**/*.js', 'test/mock-claude.js', 'sim/mock-client.js'],
+    files: [
+      'src/**/*.js',
+      'scripts/export-entry.js',
+      'test/fixtures/**/*.js',
+      'test/fixtures/mock-claude.js',
+      'sim/mock-client.js',
+    ],
     languageOptions: { sourceType: 'module', globals: { ...globals.browser } },
   },
   {
-    files: ['**/*.mjs', 'eslint.config.js', 'test/**/*.test.js'],
+    files: ['**/*.mjs', 'eslint.config.js', 'test/unit/**/*.js', 'test/e2e/**/*.js'],
     // Node scripts that drive a browser also contain code that runs in the page (page.evaluate).
     languageOptions: { sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
   },
