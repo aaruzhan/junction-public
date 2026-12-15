@@ -1,0 +1,24 @@
+name: Translation fix
+description: Wrong or awkward Kazakh, Russian or English text
+labels: [translation]
+body:
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options: [Қазақша, Русский, English]
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current text
+      description: Copy it from the site, or from src/i18n.js.
+    validations:
+      required: true
+  - type: textarea
+    id: suggested
+    attributes:
+      label: Suggested text
+    validations:
+      required: true

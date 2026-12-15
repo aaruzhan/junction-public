@@ -1,89 +1,108 @@
 # Junction / Public
 
-A collective, virtual wall after Richard Serra's *Junction* (2011) at the Almaty Museum of Arts.
-Visitors walk through a simplified homage to the sculpture in the browser and leave marks on the steel.
-Everyone's marks build up into one shared artwork.
+**A shared virtual wall after Richard Serra's *Junction* (2011). Walk through it in your browser and leave your mark.**
 
-> The 3D form is an abstracted "after Serra" labyrinth, not a replica. The project is non-commercial and
-> not affiliated with the museum or the Serra estate. Before a public launch with the museum, get
-> permission through them.
+[![CI](https://github.com/aaruzhan/junction-public/actions/workflows/ci.yml/badge.svg)](https://github.com/aaruzhan/junction-public/actions/workflows/ci.yml)
 
-## What's included
+**Live:** https://junction-public.vercel.app · Kazakh, Russian, English
 
-| Step from the plan | Where |
-|---|---|
-| Model the plates (curved, torqued weathering steel) | `src/sculpture.js` (procedural); `npm run export-glb` writes `dist/junction-after-serra.glb` to open in Blender |
-| Walk + draw in the browser (Three.js) | `src/main.js`, `src/controls.js`, `src/paint.js` |
-| Shared storage | `src/storage/` — `artifact.js` (Claude artifact prototype), `supabase.js` (public site), `local.js` (offline fallback) |
-| Moderation | Review window before marks go public, Report button, auto-hide after 3 reports, admin Remove tool, Moderate panel (hide/unhide, go to mark, change review window) |
-| Pitch evidence | Stats panel (marks, participants, cities, quotes), time-lapse replay, view from above, PNG snapshot, CSV export (admin) |
-| Launch text in Kazakh, Russian, English | UI: `src/i18n.js`; press text: `PRESS.md` |
-| Hosting | `vercel.json` + `supabase/schema.sql` |
+![Visitors' marks on the steel walls](assets/og.png)
+
+In September 2025, a week after the Almaty Museum of Arts opened, writing appeared on Richard Serra's
+sculpture *Junction*. The city was outraged. This project asks a different question: what if everyone
+had a wall?
+
+*Junction / Public* is a first-person 3D space with curved, leaning steel plates. Visitors walk through it
+on a phone or computer and draw on the walls with a marker, spray or chalk. Every mark is saved and shown
+to everyone, so over time the walls become one collective artwork.
+
+> The sculpture here is a simplified, abstracted homage, not a replica. This is an independent,
+> non-commercial project, not affiliated with the Almaty Museum of Arts or the estate of Richard Serra.
+
+## Features
+
+- **Walk and draw** in 3D with WASD/arrows or a touch joystick. You have to walk up to a wall to draw on it.
+- **Shared in real time.** New marks reach everyone instantly (Supabase Realtime), with a "N here now" counter.
+- **No accounts.** Visitors get an anonymous ID so they can undo their own marks.
+- **Moderation:** an optional review window, reports, auto-hide after 3 reports, and admin hide, restore
+  and ban tools.
+- **For exhibitions and pitches:** stats (marks, participants, cities, quotes), a time-lapse replay, a
+  view from above, PNG snapshots and CSV export.
+- **Three languages:** Kazakh, Russian and English.
+- **Vector marks.** Strokes are stored as points, not pixels, so the wall can be re-rendered at any
+  resolution for prints or projection.
 
 ## Controls
 
-- Move: WASD / arrow keys (Shift to walk faster), or the joystick on phones
-- Look: drag
-- Draw: press **Draw** (or `2`), walk within 3 m of a wall, drag on it. Marker, spray and chalk brushes; 9 colours; size slider.
-- Undo your last mark: **Undo my last**, `u`, or Ctrl/Cmd+Z
-- Report: press **Report** (or `3`) and tap a mark
-- Admins: **Remove** tool and **Moderate** panel
+| | Keyboard and mouse | Touch |
+|---|---|---|
+| Move | WASD or arrow keys (Shift to go faster) | joystick, bottom left |
+| Look | drag | drag |
+| Draw | **Draw** or `2`, walk within 3 m of a wall, drag on it | same |
+| Undo your last mark | **Undo my last**, `u`, or Ctrl/Cmd+Z | button |
+| Report a mark | **Report** or `3`, then tap the mark | same |
 
-## Two ways to run it
+## Quick start
 
-### 1. Closed test: the Claude artifact (already published)
+You need [Node.js](https://nodejs.org) 22.9 or newer.
 
-`dist/artifact/index.html` is published as a Claude artifact with a shared database. Good for a first
-round with friends and classmates:
+```sh
+git clone https://github.com/aaruzhan/junction-public.git
+cd junction-public
+npm install
+npm start          # builds and serves http://localhost:8080
+```
 
-- People in your organisation, and people you invite as **Contributor**, can draw.
-- Viewers and outside visitors via a public link can walk and look, but not draw.
-- You (owner) and Editors get the Moderate panel.
+Without database settings the site runs in **offline mode**: everything works, but marks stay in your
+browser. To share marks, connect a Supabase project; see [Deploying your own](docs/deploy.md).
 
-### 2. Public launch: your own site (Vercel + Supabase)
+## Commands
 
-Anyone can draw without an account (anonymous sign-in).
+| Command | What it does |
+|---|---|
+| `npm start` | Build and serve the web version on http://localhost:8080 |
+| `npm run build` | Build `dist/web/index.html` (website) and `dist/artifact/index.html` (Claude artifact) |
+| `npm test` | Unit tests (fast, no browser) |
+| `npm run test:e2e` | Browser tests in headless Chromium (run `npx playwright install chromium` once) |
+| `npm run lint` | ESLint and Prettier checks |
+| `npm run format` | Format all files with Prettier |
+| `npm run export-glb` | Export the sculpture to `dist/junction-after-serra.glb` for Blender |
+| `npm run sim` | Start the multi-visitor sandbox (see [`sim/`](sim/README.md)) |
 
-1. Create a free project at supabase.com.
-2. SQL editor → paste and run `supabase/schema.sql`.
-3. Authentication → Providers → enable **Anonymous sign-ins**. Turn on CAPTCHA (Turnstile) there too
-   before launch, to slow down bots.
-4. Push this folder to GitHub, import it into Vercel, and set the environment variables from
-   `.env.example` (`SUPABASE_URL`, `SUPABASE_ANON_KEY`, `DELAY_MINUTES`). Vercel runs `npm run build`
-   and serves `dist/web`.
-5. Open the site, click **Stats**, copy "Your id", then in the SQL editor run
-   `insert into admins values ('<your-id>');` and reload. You now see **Moderate** and **Remove**.
+## How it works
 
-The server enforces the review window, a rate limit (60 marks per 10 minutes per person) and
-auto-hiding after 3 reports. All three are editable in the `app_config` table.
+```
+src/
+  main.js            app: scene, input, drawing, panels, time-lapse
+  sculpture.js       the procedural plates, collision lines, rust and floor textures
+  paint.js           rendering marks onto each wall, and validating marks from storage
+  controls.js        first-person walking and the touch joystick
+  visibility.js      who sees which mark (review window, reports, bans)
+  cities.js          grouping visitors' cities for the stats
+  i18n.js            all interface text in kk / ru / en
+  storage/           one adapter per backend: supabase.js, artifact.js, local.js
+supabase/            database migrations and row-level security tests
+test/                unit tests (node:test) and browser tests (Playwright)
+sim/                 sandbox that runs many scripted visitors at once
+```
 
-Local build: `npm install && npm run build`, then open `dist/web/index.html` (without Supabase settings
-it falls back to offline mode).
+The build bundles everything into a single self-contained HTML file. The storage backend is chosen at
+build time: the website uses Supabase, and the Claude artifact build uses the artifact's shared database.
+If neither is available, the app falls back to local storage. See [docs/architecture.md](docs/architecture.md)
+for the data model and the storage adapter interface.
 
-## Launch version (December 2026)
+## Contributing
 
-- **Near real-time:** new marks reach everyone instantly via Supabase Realtime (`supabase/migration-002-realtime.sql`, run once). The review window defaults to 0 and can be raised from the Moderate panel at any time.
-- **Moderation for instant posting:** reports auto-hide after 3; admins can Hide, Restore, or **Ban** (two clicks: hides everything that person drew and blocks new marks).
-- **About & privacy** panel in kk/ru/en (`#about` link). Set `CONTACT` at build time to show a contact line.
-- **Share previews:** Open Graph tags + `og.png` (upload it next to `index.html`). Set `SITE_URL` if the domain changes.
-- **Visit counts:** cookie-free Vercel Web Analytics (enable it in the Vercel project → Analytics).
-- **Bots (optional):** set `TURNSTILE_SITE_KEY` and enable CAPTCHA (Turnstile) in Supabase → Authentication.
-- **Sandbox simulation:** `node sim/server.mjs` then `node sim/run.mjs` runs 13 scripted visitors against a local copy.
+Contributions are welcome, especially **reviews of the Kazakh and Russian text**, accessibility fixes and
+performance on low-end phones. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and please follow the
+[Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
-## Data model
+## License
 
-A mark is `{ id, f: face, c: colour, w: width cm, b: brush, p: [x0,y0,x1,y1,…] in cm on the face, t }`.
-There are 16 paintable faces (8 plates × 2 sides). Marks are vectors, not pixels, so the wall can be
-re-rendered at any resolution — for prints, a projection in the museum, or a later high-res version.
+LICENSE_PLACEHOLDER
 
-## Tests
+## Acknowledgements
 
-`npm test` runs headless-browser tests against an in-memory mock of the artifact database: walking,
-drawing, the profile prompt, stats, time-lapse, the review delay, auto-hide after reports, admin hiding,
-and rejection of malformed marks.
-
-## Before launch
-
-- Have a native speaker check the Kazakh text (`src/i18n.js`, `PRESS.md`).
-- Decide your moderation stance (the review window can be 0 for "everything shows, flag afterwards").
-- Collect evidence for the museum: CSV export, time-lapse screen recordings, quotes from the Stats panel.
+- Richard Serra's *Junction* (2011) at the Almaty Museum of Arts, which this project responds to.
+- [three.js](https://threejs.org) for 3D rendering and [Supabase](https://supabase.com) for the shared database.
+- Press and social media text for the launch is in [docs/press-kit.md](docs/press-kit.md).
