@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased: moving around, seeing others
+
+- Two joysticks on touch screens (walk, look), and flying: up to 9 m for a view from above, over the plates.
+- Visitors start at a random spot, sometimes inside the corridors.
+- Brush sizes closer to real ones: 0.5–12 cm, 2 cm by default. Migration `005_thinner_old_marks.sql` halves
+  the width of marks made before the change.
+- **Others** (off by default): other visitors show as small soft clouds. On the website only people who turn
+  it on share where they are, under a random key per visit; positions are never stored.
+- Walk and Draw are the main actions; Report (and Remove, for moderators) are behind a small "…".
+- Phones: the intro dialog fits the visible screen and scrolls; hints no longer sit under a thumb.
+- A new intro, with a link to Kesha Bashinsky's essay in 98mag.
+- Browser tests wait for conditions instead of fixed times; `E2E_SLOW=6` simulates a slow CI runner.
+
 ## Unreleased: open-source release
 
 - Repository restructured for open source: source code instead of build output, documentation, issue

@@ -348,6 +348,38 @@ export async function createSupabaseAdapter(cfg) {
       };
     },
 
+    // "Others" mode: share where you are and see where others are, only while you have it on. It is a
+    // separate channel from the visitor count, so only people who chose to see others exchange positions
+    // (and the server isn't carrying everyone's movements). The key is random per visit, not your ID, so a
+    // position can't be linked to your marks. Positions are never stored.
+    joinOthers(onPeers) {
+      const key = Math.random().toString(36).slice(2);
+      const ch = sb.channel('others', { config: { presence: { key } } });
+      let ready = false,
+        last = null;
+      ch.on('presence', { event: 'sync' }, () => {
+        const list = [];
+        for (const [k, metas] of Object.entries(ch.presenceState())) {
+          const m = metas[metas.length - 1];
+          if (k !== key && m && Array.isArray(m.p)) list.push({ id: k, p: m.p, hue: m.hue });
+        }
+        onPeers(list);
+      }).subscribe(st => {
+        ready = st === 'SUBSCRIBED';
+        if (ready && last) ch.track(last);
+      });
+      return {
+        move(pos) {
+          last = pos;
+          if (ready) ch.track(pos);
+        },
+        leave() {
+          sb.removeChannel(ch);
+          onPeers([]);
+        },
+      };
+    },
+
     // Profiles for the Stats panel: fetched only when someone opens it, at most once a minute.
     async refreshPeople() {
       if (!h || Date.now() - lastPeople < 60000) return;

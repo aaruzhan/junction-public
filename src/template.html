@@ -41,6 +41,7 @@
             ><button data-lang="en">ENG</button>
           </div>
           <button id="btnInfo" class="ghost" aria-label="About" data-t-aria="aboutTitle">?</button>
+          <button id="btnOthers" class="ghost" data-t="others" aria-pressed="false"></button>
           <button id="btnStats" class="ghost" data-t="stats"></button>
           <button id="btnAdmin" class="ghost" data-t="admin" hidden></button>
         </div>
@@ -51,11 +52,14 @@
       <div id="crosshair"></div>
 
       <footer class="bar bottom" id="toolbar">
-        <div class="modes" role="group" aria-label="Mode" data-t-aria="modeLabel">
+        <div class="modes" id="modes" role="group" aria-label="Mode" data-t-aria="modeLabel">
           <button data-mode="walk" class="on" data-t="walk"></button>
           <button data-mode="draw" data-t="draw"></button>
-          <button data-mode="report" data-t="report"></button>
-          <button data-mode="erase" data-t="erase" hidden></button>
+          <button data-mode="report" class="minor" data-t="report"></button>
+          <button data-mode="erase" class="minor" data-t="erase" hidden></button>
+          <button id="btnMore" class="more-btn" aria-label="More" data-t-aria="more" aria-expanded="false">
+            &hellip;
+          </button>
         </div>
         <div class="tools" id="tools">
           <div class="swatches" id="swatches" role="group" aria-label="Colour" data-t-aria="colorLabel"></div>
@@ -73,6 +77,26 @@
 
       <div id="joy" class="joy" hidden><div class="knob"></div></div>
       <div id="joyLook" class="joy look" hidden><div class="knob"></div></div>
+      <aside id="keys" class="keys" hidden aria-labelledby="keysTitle">
+        <button class="x" id="keysClose" aria-label="Close" data-t-aria="close">&times;</button>
+        <h4 id="keysTitle" data-t="keysTitle"></h4>
+        <dl>
+          <dt>
+            <kbd data-code="KeyW ArrowUp">W</kbd><kbd data-code="KeyA">A</kbd
+            ><kbd data-code="KeyS ArrowDown">S</kbd><kbd data-code="KeyD">D</kbd>
+          </dt>
+          <dd data-t="kMove"></dd>
+          <dt><kbd data-code="ArrowLeft">&larr;</kbd><kbd data-code="ArrowRight">&rarr;</kbd></dt>
+          <dd data-t="kTurn"></dd>
+          <dt><span class="mouse" aria-hidden="true"></span></dt>
+          <dd data-t="kLook"></dd>
+          <dt><kbd data-code="KeyE Space">E</kbd> <kbd data-code="KeyQ KeyC">Q</kbd></dt>
+          <dd data-t="kFly"></dd>
+          <dt><kbd class="wide" data-code="ShiftLeft ShiftRight">Shift</kbd></dt>
+          <dd data-t="kRun"></dd>
+        </dl>
+      </aside>
+      <button id="btnKeys" class="keys-btn" hidden data-t="keysTitle"></button>
       <div id="climb" class="climb" hidden>
         <button id="btnUp" aria-label="Go up" data-t-aria="goUp">&#9650;</button>
         <button id="btnDown" aria-label="Go down" data-t-aria="goDown">&#9660;</button>

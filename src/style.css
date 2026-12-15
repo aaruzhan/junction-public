@@ -164,6 +164,32 @@ textarea:focus-visible {
   border-radius: 16px;
   flex-wrap: wrap;
 }
+/* Report / Remove: only shown after "…", and quieter than Walk and Draw */
+.modes .minor {
+  display: none;
+}
+.modes.more .minor:not([hidden]) {
+  display: inline-block;
+  font-size: 12px;
+  color: var(--muted);
+  background: transparent;
+}
+.modes.more .minor.on {
+  color: #fff;
+  background: var(--ink);
+}
+.modes .more-btn {
+  min-width: 0;
+  padding-left: 10px;
+  padding-right: 10px;
+  color: var(--muted);
+  background: transparent;
+  border-color: transparent;
+}
+#btnOthers.on {
+  background: var(--ink);
+  color: #fff;
+}
 .tools.off {
   display: none;
 }
@@ -528,6 +554,8 @@ body.cinema .bar,
 body.cinema #crosshair,
 body.cinema .joy,
 body.cinema .climb,
+body.cinema .keys,
+body.cinema .keys-btn,
 body.cinema .panel,
 body.cinema .status {
   display: none !important;
@@ -662,9 +690,111 @@ button.danger.armed {
   border-color: #9b1c1c;
 }
 
+/* very narrow phones: the title gives way to the buttons rather than shrinking to an empty pill */
+@media (max-width: 360px) {
+  .brand:has(b) {
+    display: none;
+  }
+  .top {
+    justify-content: flex-end;
+  }
+}
+
 /* small phones: smaller sticks, so both fit beside the climb buttons */
 @media (max-width: 380px), (max-height: 420px) {
   :root {
     --joy: 96px;
   }
+}
+
+/* laptops: the keys card, bottom left, and the up/down buttons bottom right */
+.keys {
+  position: absolute;
+  left: 12px;
+  bottom: calc(var(--tb, 110px) + 14px);
+  width: 250px;
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 10px 12px 8px;
+  font-size: 13px;
+  color: var(--ink);
+}
+.keys h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.keys .x {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 0;
+  background: transparent;
+  padding: 4px 8px;
+  color: var(--muted);
+}
+.keys dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 10px;
+  align-items: center;
+  margin: 0;
+}
+.keys dt {
+  white-space: nowrap;
+}
+.keys dd {
+  margin: 0;
+}
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 1px 4px;
+  margin-right: 2px;
+  border: 1px solid rgba(29, 27, 25, 0.25);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: #fff;
+  font:
+    600 11px/16px system-ui,
+    sans-serif;
+  text-align: center;
+  transition: background 0.1s;
+}
+kbd.down {
+  background: var(--rust);
+  border-color: var(--rust-d);
+  color: #fff;
+}
+.keys .mouse {
+  display: inline-block;
+  width: 14px;
+  height: 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 7px;
+  position: relative;
+  vertical-align: middle;
+}
+.keys .mouse::after {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 3px;
+  width: 1.5px;
+  height: 5px;
+  background: var(--ink);
+}
+.keys-btn {
+  position: absolute;
+  left: 12px;
+  bottom: calc(var(--tb, 110px) + 14px);
+  background: var(--glass);
+  font-size: 13px;
+}
+body.desk .climb {
+  right: 16px;
+  bottom: calc(var(--tb, 110px) + 14px);
 }

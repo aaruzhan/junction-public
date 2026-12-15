@@ -25,6 +25,7 @@ export async function start(adapterFactories) {
     });
     document.querySelectorAll('[data-t-aria]').forEach(el => {
       el.setAttribute('aria-label', t(el.dataset.tAria));
+      if (el.closest('.climb, .modes')) el.title = t(el.dataset.tAria); // icon-only buttons get a tooltip
     });
     document.querySelectorAll('[data-lang]').forEach(b => b.classList.toggle('on', b.dataset.lang === lang));
     const names = t('colorNames') || [];
@@ -131,9 +132,38 @@ export async function start(adapterFactories) {
     $('joyLook').hidden = false;
     attachJoystick($('joy'), walker.joy);
     attachJoystick($('joyLook'), walker.turn);
-    $('climb').hidden = false;
-    attachClimb($('btnUp'), $('btnDown'), walker);
+  } else {
+    // with a mouse: a small card with the keys, so nobody has to discover flying by accident
+    document.body.classList.add('desk');
+    let keysOpen = true;
+    try {
+      keysOpen = localStorage.getItem('junction-keys') !== '0';
+    } catch {
+      // storage blocked: show it
+    }
+    const showKeys = open => {
+      $('keys').hidden = !open;
+      $('btnKeys').hidden = open;
+      try {
+        localStorage.setItem('junction-keys', open ? '1' : '0');
+      } catch {
+        // not remembered
+      }
+    };
+    showKeys(keysOpen);
+    $('keysClose').addEventListener('click', () => showKeys(false));
+    $('btnKeys').addEventListener('click', () => showKeys(true));
+    // light up the keys as they are pressed, so the card teaches as you go
+    const lit = (e, on) => {
+      for (const k of document.querySelectorAll(`#keys kbd[data-code~="${e.code}"]`))
+        k.classList.toggle('down', on);
+    };
+    addEventListener('keydown', e => lit(e, true));
+    addEventListener('keyup', e => lit(e, false));
   }
+  // up / down buttons for everyone: on a laptop too, flying should be visible, not a secret key
+  $('climb').hidden = false;
+  attachClimb($('btnUp'), $('btnDown'), walker);
 
   function resize() {
     const w = canvas.clientWidth,
@@ -275,6 +305,7 @@ export async function start(adapterFactories) {
       return;
     }
     mode = m;
+    if (m === 'report' || m === 'erase') $('modes').classList.add('more'); // e.g. from the keyboard
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
     $('tools').classList.toggle('off', m !== 'draw');
     canvas.style.cursor = m === 'walk' ? 'grab' : m === 'draw' ? 'crosshair' : 'pointer';
@@ -288,6 +319,13 @@ export async function start(adapterFactories) {
   document
     .querySelectorAll('[data-mode]')
     .forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  // reporting (and removing, for moderators) is there, but tucked away behind a small "…"
+  $('btnMore').addEventListener('click', () => {
+    const open = !$('modes').classList.contains('more');
+    $('modes').classList.toggle('more', open);
+    $('btnMore').setAttribute('aria-expanded', String(open));
+    if (!open && (mode === 'report' || mode === 'erase')) setMode('walk');
+  });
   $('tools').classList.add('off');
   canvas.style.cursor = 'grab';
 
@@ -932,25 +970,101 @@ export async function start(adapterFactories) {
   // ---------- presence: other visitors walking around ----------
   let room = null,
     myHue = Math.floor(Math.random() * 360);
+  // Other visitors are shown, if you want, as small soft clouds: no bodies, no names.
   const ghosts = new Map();
-  const ghostGeo = new THREE.CapsuleGeometry(0.22, 1.1, 4, 10);
-  function ghostFor(peer) {
-    let gObj = ghosts.get(peer.peer);
+  const cloudTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    for (const [x, y, r] of [
+      [64, 70, 38],
+      [40, 74, 26],
+      [88, 74, 26],
+      [52, 54, 26],
+      [78, 56, 24],
+    ]) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.55)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  })();
+  function ghostFor(id) {
+    let gObj = ghosts.get(id);
     if (!gObj) {
-      const mat = new THREE.MeshStandardMaterial({
-        color: 0x888888,
+      const mat = new THREE.SpriteMaterial({
+        map: cloudTex,
         transparent: true,
-        opacity: 0.75,
-        roughness: 0.5,
+        opacity: 0.85,
+        depthWrite: false,
       });
-      const mesh = new THREE.Mesh(ghostGeo, mat);
-      mesh.castShadow = true;
+      const mesh = new THREE.Sprite(mat);
+      mesh.scale.set(1.5, 1.5, 1);
+      mesh.visible = false;
       scene.add(mesh);
-      gObj = { mesh, x: 0, z: 0, tx: 0, tz: 0 };
-      ghosts.set(peer.peer, gObj);
+      gObj = { mesh, x: 0, y: EYE, z: 0, tx: 0, ty: EYE, tz: 0, phase: Math.random() * 6, fresh: true };
+      ghosts.set(id, gObj);
     }
     return gObj;
   }
+  function dropGhost(id) {
+    const gObj = ghosts.get(id);
+    if (!gObj) return;
+    scene.remove(gObj.mesh);
+    gObj.mesh.material.dispose();
+    ghosts.delete(id);
+  }
+  // one peer's position: [x, z] or [x, z, eye height]; a hue tints the cloud a little
+  function placeGhost(id, pos, hue) {
+    if (!Array.isArray(pos) || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
+    const gObj = ghostFor(id);
+    gObj.tx = Math.max(-30, Math.min(30, pos[0]));
+    gObj.tz = Math.max(-30, Math.min(30, pos[1]));
+    gObj.ty = Number.isFinite(pos[2]) ? Math.max(EYE, Math.min(TOP, pos[2])) : EYE;
+    if (gObj.fresh) [gObj.x, gObj.y, gObj.z, gObj.fresh] = [gObj.tx, gObj.ty, gObj.tz, false];
+    if (Number.isFinite(Number(hue))) gObj.mesh.material.color.setHSL((Number(hue) % 360) / 360, 0.35, 0.85);
+  }
+  // the whole list at once (the website's "others" channel)
+  function setPeers(list) {
+    const seen = new Set();
+    for (const p of list.slice(0, 200)) {
+      seen.add(p.id);
+      placeGhost(p.id, p.p, p.hue);
+    }
+    for (const id of [...ghosts.keys()]) if (!seen.has(id)) dropGhost(id);
+  }
+
+  // "Others" toggle: off unless you turn it on; remembered in this browser
+  let showOthers = false,
+    othersSession = null;
+  try {
+    showOthers = localStorage.getItem('junction-others') === '1';
+  } catch {
+    // storage blocked: just start with it off
+  }
+  function setOthers(on, quiet = false) {
+    showOthers = on;
+    $('btnOthers').classList.toggle('on', on);
+    $('btnOthers').setAttribute('aria-pressed', String(on));
+    try {
+      localStorage.setItem('junction-others', on ? '1' : '0');
+    } catch {
+      // not remembered, that's fine
+    }
+    if (on && adapter && adapter.joinOthers && !othersSession) {
+      othersSession = adapter.joinOthers(setPeers);
+      lastSent = '';
+    } else if (!on && othersSession) {
+      othersSession.leave();
+      othersSession = null;
+    }
+    if (on && !quiet) toast(t(adapter && adapter.joinOthers ? 'othersOnShared' : 'othersOn'));
+  }
+  $('btnOthers').addEventListener('click', () => setOthers(!showOthers));
   let hereCount = 0;
   function updateHere() {
     if (!room && !hereCount) return;
@@ -958,15 +1072,19 @@ export async function start(adapterFactories) {
     $('here').hidden = n < 1;
     $('here').textContent = t('here', Math.max(1, n));
   }
-  let lastSent = '';
+  let lastSent = '',
+    sendTick = 0;
   setInterval(() => {
-    if (!room) return;
-    const msg = [Math.round(walker.x * 10) / 10, Math.round(walker.z * 10) / 10];
+    if (!room && !othersSession) return;
+    const r = v => Math.round(v * 10) / 10;
+    const msg = [r(walker.x), r(walker.z), r(walker.y)];
     const k = msg.join(',');
-    if (k !== lastSent) {
-      lastSent = k;
-      room.presence({ p: msg, hue: myHue }).catch(() => {});
-    }
+    if (k === lastSent) return;
+    if (room) room.presence({ p: msg, hue: myHue }).catch(() => {});
+    // the website's channel is shared by many: at most once a second
+    if (othersSession && ++sendTick % 3 === 0) othersSession.move({ p: msg, hue: myHue });
+    else if (othersSession) return;
+    lastSent = k;
   }, 300);
 
   // ---------- loop ----------
@@ -1046,10 +1164,13 @@ export async function start(adapterFactories) {
       }
     } else walker.update(dt);
     for (const gObj of ghosts.values()) {
-      gObj.x += (gObj.tx - gObj.x) * Math.min(1, dt * 6);
-      gObj.z += (gObj.tz - gObj.z) * Math.min(1, dt * 6);
-      gObj.mesh.position.set(gObj.x, 0.8, gObj.z);
-      gObj.mesh.visible = !cinema;
+      const k = Math.min(1, dt * 3);
+      gObj.x += (gObj.tx - gObj.x) * k;
+      gObj.y += (gObj.ty - gObj.y) * k;
+      gObj.z += (gObj.tz - gObj.z) * k;
+      // a cloud floats around where the person's head is, drifting a little
+      gObj.mesh.position.set(gObj.x, gObj.y - 0.15 + Math.sin(now / 900 + gObj.phase) * 0.08, gObj.z);
+      gObj.mesh.visible = showOthers && !cinema;
     }
     const fps = window.__JUNCTION_SIM && window.__JUNCTION_SIM.fps;
     if (!fps || now - lastRender >= 1000 / fps) {
@@ -1061,7 +1182,7 @@ export async function start(adapterFactories) {
   }
   requestAnimationFrame(frame);
   applyLang();
-  window.__junction = { walker, faces, state: S }; // handy for debugging and tests
+  window.__junction = { walker, faces, state: S, ghosts, setPeers }; // handy for debugging and tests
   if (window.__JUNCTION_SIM) {
     // Simulation hooks: let scripted test visitors use the same code paths as real input.
     window.__junction.sim = {
@@ -1148,6 +1269,7 @@ export async function start(adapterFactories) {
     renderStatus();
   };
   storeState = 'ok';
+  setOthers(showOthers, true);
   $('btnAdmin').hidden = !me.isAdmin;
   document.querySelector('[data-mode="erase"]').hidden = !me.isAdmin;
   $('btnExport').hidden = !me.isAdmin;
@@ -1223,22 +1345,10 @@ export async function start(adapterFactories) {
         room = r;
         r.onPeers(
           ch => {
-            for (const p of ch.left) {
-              const gObj = ghosts.get(p.peer);
-              if (gObj) {
-                scene.remove(gObj.mesh);
-                ghosts.delete(p.peer);
-              }
-            }
+            for (const p of ch.left) dropGhost(p.peer);
             for (const p of ch.peers) {
-              if (p.sameTab || p.kind !== 'viewer') continue;
-              const pos = p.presence && Array.isArray(p.presence.p) ? p.presence.p : null;
-              if (!pos || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) continue;
-              const gObj = ghostFor(p);
-              gObj.tx = Math.max(-30, Math.min(30, pos[0]));
-              gObj.tz = Math.max(-30, Math.min(30, pos[1]));
-              const hue = Number(p.presence.hue);
-              if (Number.isFinite(hue)) gObj.mesh.material.color.setHSL((hue % 360) / 360, 0.55, 0.55);
+              if (p.sameTab || p.kind !== 'viewer' || !p.presence) continue;
+              placeGhost(p.peer, p.presence.p, p.presence.hue);
             }
             updateHere();
           },
