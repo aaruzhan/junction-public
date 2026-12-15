@@ -1,7 +1,8 @@
 // First-person walking: keyboard, drag-to-look, on-screen joystick, simple collision.
 export const EYE = 1.6;
-export const TOP = 4.4; // highest eye level: a little above the 4 m plates, so you can reach their top edge
-const CLIMB = 1.2; // m/s going up or down
+export const TOP = 9; // highest eye level: well above the 4 m plates, a view from above like the museum's terrace
+const CLIMB = 1.6; // m/s going up or down
+const OVER = 4.4; // above this eye level you fly over the plates instead of bumping into them
 const RADIUS = 0.38;
 const SPEED = 2.4; // m/s walking
 const BOUND = 22; // keep visitors in the hall
@@ -10,11 +11,8 @@ export class Walker {
   constructor(camera, colliders) {
     this.camera = camera;
     this.colliders = colliders;
-    // start somewhere random around the sculpture, outside the outer plates, facing the centre
-    const a = Math.random() * Math.PI * 2;
-    this.x = Math.sin(a) * 17;
-    this.z = Math.cos(a) * 17;
-    this.yaw = a;
+    // start somewhere random: around the sculpture or inside its corridors
+    Object.assign(this, randomStart(colliders));
     this.y = EYE; // eye height: go up (E / Space) to draw higher on the walls
     this.rise = 0; // -1..1 from the touch buttons
     this.pitch = -0.05;
@@ -67,7 +65,7 @@ export class Walker {
     if (up) this.y = Math.max(EYE, Math.min(TOP, this.y + Math.sign(up) * CLIMB * dt));
     let nx = this.x + (-sin * f + cos * s) * SPEED * run * dt;
     let nz = this.z + (-cos * f - sin * s) * SPEED * run * dt;
-    [nx, nz] = this.collide(nx, nz);
+    if (this.y < OVER) [nx, nz] = this.collide(nx, nz);
     const r = Math.hypot(nx, nz);
     if (r > BOUND) {
       nx *= BOUND / r;
@@ -105,6 +103,39 @@ export class Walker {
   }
 }
 
+// A random place to start: anywhere between the centre and the ring outside the sculpture, clear of
+// the plates, looking the way with the most open space (down a corridor rather than into a wall).
+export function randomStart(colliders, rnd = Math.random) {
+  const clearance = (x, z) =>
+    Math.min(
+      ...colliders.map(c => {
+        const dx = c.bx - c.ax,
+          dz = c.bz - c.az;
+        const t = Math.max(0, Math.min(1, ((x - c.ax) * dx + (z - c.az) * dz) / (dx * dx + dz * dz)));
+        return Math.hypot(x - c.ax - dx * t, z - c.az - dz * t);
+      }),
+    );
+  let x = 0,
+    z = 17;
+  for (let i = 0; i < 200; i++) {
+    const a = rnd() * Math.PI * 2,
+      r = 17 * rnd(); // even over the distance, not the area: about a quarter of starts land in the corridors
+    x = Math.sin(a) * r;
+    z = Math.cos(a) * r;
+    if (clearance(x, z) > 1.2) break;
+  }
+  // look along the longest free line of sight (forward is -sin(yaw), -cos(yaw))
+  let yaw = 0,
+    best = -1;
+  for (let k = 0; k < 24; k++) {
+    const y = (k / 24) * Math.PI * 2;
+    let d = 0.5;
+    while (d < 14 && clearance(x - Math.sin(y) * d, z - Math.cos(y) * d) > 0.4) d += 0.5;
+    if (d > best) [best, yaw] = [d, y];
+  }
+  return { x, z, yaw };
+}
+
 // Hold-to-climb buttons for touch screens
 export function attachClimb(upEl, downEl, walker) {
   for (const [el, dir] of [
@@ -130,9 +161,10 @@ export function attachJoystick(el, out) {
   let id = null,
     cx = 0,
     cy = 0;
-  const R = 46;
+  let R = 46;
   el.addEventListener('pointerdown', e => {
     id = e.pointerId;
+    R = el.offsetWidth / 2 - 10; // the stick's size changes with the screen
     el.setPointerCapture(id);
     const r = el.getBoundingClientRect();
     cx = r.left + r.width / 2;

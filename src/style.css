@@ -1,4 +1,5 @@
 :root {
+  --joy: 112px;
   --rust: #a4502a;
   --rust-d: #6e3219;
   --ink: #1d1b19;
@@ -247,8 +248,8 @@ textarea:focus-visible {
   position: absolute;
   left: max(18px, env(safe-area-inset-left));
   bottom: calc(var(--tb, 110px) + 14px);
-  width: 112px;
-  height: 112px;
+  width: var(--joy);
+  height: var(--joy);
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.35);
   border: 1px solid rgba(255, 255, 255, 0.7);
@@ -260,8 +261,8 @@ textarea:focus-visible {
 }
 .climb {
   position: absolute;
-  right: max(18px, env(safe-area-inset-right));
-  bottom: calc(var(--tb, 110px) + 140px);
+  right: calc(max(18px, env(safe-area-inset-right)) + var(--joy) + 8px);
+  bottom: calc(var(--tb, 110px) + 14px + (var(--joy) - 104px) / 2);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -293,7 +294,7 @@ textarea:focus-visible {
   background: rgba(29, 27, 25, 0.45);
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
   z-index: 10;
 }
 .card {
@@ -303,7 +304,12 @@ textarea:focus-visible {
   max-width: 560px;
   width: 100%;
   max-height: 92vh;
+  /* dvh is the part of the screen you can actually see: on phones 100vh reaches behind the
+     browser's toolbars, which cut off the bottom of the dialog */
+  max-height: calc(100dvh - 24px);
   overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
 }
 .card h1 {
@@ -527,7 +533,30 @@ body.cinema .status {
   display: none !important;
 }
 
-@media (max-width: 640px) {
+/* phones, upright or on their side */
+@media (max-width: 640px), (max-height: 500px) {
+  .card {
+    padding: 18px 18px;
+    border-radius: 16px;
+  }
+  .card h1 {
+    font-size: 24px;
+    margin-top: 0;
+  }
+  .card p {
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  #intro .card > .row {
+    bottom: -18px;
+    padding-bottom: 18px;
+    margin-bottom: -18px;
+  }
+  /* hints show at the top on phones, so they never sit under a thumb or a joystick */
+  .toast {
+    bottom: auto;
+    top: max(28%, 112px);
+  }
   /* one compact row: language is chosen in the intro and About dialogs */
   .brand span,
   .top .langs {
@@ -615,11 +644,12 @@ body.cinema .status {
   color: var(--rust-d);
 }
 #intro .card > .row {
+  /* stays at the bottom of the dialog while the text scrolls, covering the card's bottom padding */
   position: sticky;
   bottom: -24px;
   background: var(--paper);
-  padding: 12px 0 4px;
-  margin-bottom: -4px;
+  padding: 12px 0 24px;
+  margin-bottom: -24px;
 }
 button.danger {
   color: #9b1c1c;
@@ -630,4 +660,11 @@ button.danger.armed {
   background: #9b1c1c;
   color: #fff;
   border-color: #9b1c1c;
+}
+
+/* small phones: smaller sticks, so both fit beside the climb buttons */
+@media (max-width: 380px), (max-height: 420px) {
+  :root {
+    --joy: 96px;
+  }
 }
