@@ -254,6 +254,28 @@ textarea:focus-visible {
   border: 1px solid rgba(255, 255, 255, 0.7);
   touch-action: none;
 }
+.joy.look {
+  left: auto;
+  right: max(18px, env(safe-area-inset-right));
+}
+.climb {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: calc(var(--tb, 110px) + 140px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.climb button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  color: rgba(29, 27, 25, 0.75);
+  font-size: 18px;
+  touch-action: none;
+}
 .joy .knob {
   position: absolute;
   left: 50%;
@@ -499,6 +521,7 @@ code {
 body.cinema .bar,
 body.cinema #crosshair,
 body.cinema .joy,
+body.cinema .climb,
 body.cinema .panel,
 body.cinema .status {
   display: none !important;

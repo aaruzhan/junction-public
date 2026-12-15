@@ -65,13 +65,18 @@
             <button data-brush="2" data-t="chalk"></button>
           </div>
           <label class="size"
-            ><span data-t="size"></span><input id="size" type="range" min="1" max="24" value="4"
+            ><span data-t="size"></span><input id="size" type="range" min="0.5" max="12" step="0.5" value="2"
           /></label>
           <button id="btnUndo" data-t="undo"></button>
         </div>
       </footer>
 
       <div id="joy" class="joy" hidden><div class="knob"></div></div>
+      <div id="joyLook" class="joy look" hidden><div class="knob"></div></div>
+      <div id="climb" class="climb" hidden>
+        <button id="btnUp" aria-label="Go up" data-t-aria="goUp">&#9650;</button>
+        <button id="btnDown" aria-label="Go down" data-t-aria="goDown">&#9660;</button>
+      </div>
 
       <div id="tlbar" class="tlbar" hidden>
         <span id="tlDate"></span>
@@ -84,6 +89,14 @@
           <h1 id="introTitle" data-t="title"></h1>
           <p class="sub" data-t="subtitle"></p>
           <p data-t="intro"></p>
+          <p class="source">
+            <a
+              href="https://www.98mag.kz/gorod/ulicza-vozvrashhaetsya-k-skulptoru/"
+              target="_blank"
+              rel="noopener"
+              data-t="article"
+            ></a>
+          </p>
           <p class="howto" data-t="howto"></p>
           <p class="delay" id="introDelay"></p>
           <p class="credit">

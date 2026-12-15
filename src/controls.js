@@ -1,5 +1,7 @@
 // First-person walking: keyboard, drag-to-look, on-screen joystick, simple collision.
 export const EYE = 1.6;
+export const TOP = 4.4; // highest eye level: a little above the 4 m plates, so you can reach their top edge
+const CLIMB = 1.2; // m/s going up or down
 const RADIUS = 0.38;
 const SPEED = 2.4; // m/s walking
 const BOUND = 22; // keep visitors in the hall
@@ -8,12 +10,17 @@ export class Walker {
   constructor(camera, colliders) {
     this.camera = camera;
     this.colliders = colliders;
-    this.x = 0;
-    this.z = 17;
-    this.yaw = 0;
+    // start somewhere random around the sculpture, outside the outer plates, facing the centre
+    const a = Math.random() * Math.PI * 2;
+    this.x = Math.sin(a) * 17;
+    this.z = Math.cos(a) * 17;
+    this.yaw = a;
+    this.y = EYE; // eye height: go up (E / Space) to draw higher on the walls
+    this.rise = 0; // -1..1 from the touch buttons
     this.pitch = -0.05;
     this.keys = new Set();
-    this.joy = { x: 0, y: 0 };
+    this.joy = { x: 0, y: 0 }; // left stick: walk
+    this.turn = { x: 0, y: 0 }; // right stick: look around
     this.enabled = true;
     addEventListener('keydown', e => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
@@ -44,7 +51,8 @@ export class Walker {
     if (k.has('ArrowRight')) turn -= 1;
     f += -this.joy.y;
     s += this.joy.x;
-    this.yaw += turn * dt * 1.8;
+    this.yaw += turn * dt * 1.8 - this.turn.x * dt * 2.2;
+    if (this.turn.y) this.pitch = Math.max(-1.35, Math.min(1.35, this.pitch - this.turn.y * dt * 1.4));
     const len = Math.hypot(f, s);
     if (len > 1) {
       f /= len;
@@ -53,6 +61,10 @@ export class Walker {
     const run = k.has('ShiftLeft') || k.has('ShiftRight') ? 1.8 : 1;
     const sin = Math.sin(this.yaw),
       cos = Math.cos(this.yaw);
+    let up = this.rise;
+    if (k.has('KeyE') || k.has('Space')) up += 1;
+    if (k.has('KeyQ') || k.has('KeyC')) up -= 1;
+    if (up) this.y = Math.max(EYE, Math.min(TOP, this.y + Math.sign(up) * CLIMB * dt));
     let nx = this.x + (-sin * f + cos * s) * SPEED * run * dt;
     let nz = this.z + (-cos * f - sin * s) * SPEED * run * dt;
     [nx, nz] = this.collide(nx, nz);
@@ -88,13 +100,32 @@ export class Walker {
   }
 
   apply() {
-    this.camera.position.set(this.x, EYE, this.z);
+    this.camera.position.set(this.x, this.y, this.z);
     this.camera.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
   }
 }
 
-// Virtual joystick for touch screens
-export function attachJoystick(el, walker) {
+// Hold-to-climb buttons for touch screens
+export function attachClimb(upEl, downEl, walker) {
+  for (const [el, dir] of [
+    [upEl, 1],
+    [downEl, -1],
+  ]) {
+    el.addEventListener('pointerdown', e => {
+      el.setPointerCapture(e.pointerId);
+      walker.rise = dir;
+      e.preventDefault();
+    });
+    const stop = () => {
+      if (walker.rise === dir) walker.rise = 0;
+    };
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+  }
+}
+
+// Virtual joystick for touch screens; `out` gets x and y in -1..1 (walker.joy to walk, walker.turn to look)
+export function attachJoystick(el, out) {
   const knob = el.querySelector('.knob');
   let id = null,
     cx = 0,
@@ -119,14 +150,14 @@ export function attachJoystick(el, walker) {
       dy *= R / d;
     }
     knob.style.transform = `translate(${dx}px, ${dy}px)`;
-    walker.joy.x = dx / R;
-    walker.joy.y = dy / R;
+    out.x = dx / R;
+    out.y = dy / R;
   };
   const end = e => {
     if (e.pointerId !== id) return;
     id = null;
     knob.style.transform = '';
-    walker.joy.x = walker.joy.y = 0;
+    out.x = out.y = 0;
   };
   el.addEventListener('pointermove', move);
   el.addEventListener('pointerup', end);

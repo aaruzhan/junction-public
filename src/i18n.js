@@ -6,12 +6,12 @@ export const T = {
     title: 'Junction / Public',
     subtitle: 'A collective wall after Richard Serra',
     intro:
-      'In September 2025, a week after the Almaty Museum of Arts opened, writing appeared on Richard Serra’s sculpture Junction. The city was outraged. This project asks a different question: what if everyone had a wall? Walk through this homage to the sculpture and leave your mark. Every visitor adds to one collective artwork.',
+      'A week after the Almaty Museum of Arts opened in September 2025, people found names written and scratched on Richard Serra’s Junction. The museum talked about criminal charges, and the comments filled up with talk of “migrants” and “savages”. In 98mag, Kesha Bashinsky called it “The street returns to Junction” and argued that condemning the visitors turns a museum into a temple, when Serra made his steel to be walked through, not admired from a distance. This is a rough version of those walls that you can walk around and write on. Nobody gets in trouble here, and what you draw stays next to what everyone else drew.',
     credit:
       'A simplified, abstracted homage, not a replica. Not affiliated with the Almaty Museum of Arts or the estate of Richard Serra. Non-commercial.',
     enter: 'Enter',
     howto:
-      'Move: WASD / arrows or the joystick. Look: drag. Draw: choose Draw, walk up to a wall and drag on it.',
+      'Move: WASD / arrows or the left joystick. Look: drag or the right joystick. Go up: E / Space or ▲, down: Q / C or ▼. Draw: choose Draw, walk up to a wall and drag on it.',
     walk: 'Walk',
     draw: 'Draw',
     report: 'Report',
@@ -20,6 +20,9 @@ export const T = {
     spray: 'Spray',
     chalk: 'Chalk',
     size: 'Size',
+    goUp: 'Go up',
+    article: 'Read the essay in 98mag (in Russian)',
+    goDown: 'Go down',
     undo: 'Undo my last',
     stats: 'Stats',
     admin: 'Moderate',
@@ -108,12 +111,12 @@ export const T = {
     title: 'Junction / Public',
     subtitle: 'Коллективная стена по мотивам Ричарда Серры',
     intro:
-      'В сентябре 2025 года, через неделю после открытия Almaty Museum of Arts, на скульптуре Ричарда Серры «Junction» появились надписи. Город возмутился. Этот проект задаёт другой вопрос: а что, если стена будет у каждого? Пройдите сквозь этот оммаж скульптуре и оставьте свой след. Каждый посетитель дополняет одно коллективное произведение.',
+      'Через неделю после открытия Almaty Museum of Arts в сентябре 2025 года на «Перекрёстке» Ричарда Серры нашли написанные и нацарапанные имена. Музей заговорил об уголовной ответственности, а в комментариях стали писать про «мигрантов» и «дикарей». В 98mag Кеша Башинский назвал это «Улица возвращается к „Перекрёстку“» и написал, что одностороннее осуждение превращает музей в храм, хотя Серра делал свою сталь, чтобы через неё проходили, а не любовались ею издалека. Здесь — примерная версия этих стен: по ним можно ходить и на них можно писать. Никому за это ничего не будет, а ваш рисунок останется рядом с рисунками всех остальных.',
     credit:
       'Упрощённый, абстрактный оммаж, а не копия. Проект не связан с Almaty Museum of Arts или наследниками Ричарда Серры. Некоммерческий.',
     enter: 'Войти',
     howto:
-      'Движение: WASD / стрелки или джойстик. Обзор: проведите пальцем или мышью. Рисовать: выберите «Рисовать», подойдите к стене и проведите по ней.',
+      'Движение: WASD / стрелки или левый джойстик. Обзор: проведите пальцем или мышью, или правый джойстик. Вверх: E / пробел или ▲, вниз: Q / C или ▼. Рисовать: выберите «Рисовать», подойдите к стене и проведите по ней.',
     walk: 'Идти',
     draw: 'Рисовать',
     report: 'Пожаловаться',
@@ -122,6 +125,9 @@ export const T = {
     spray: 'Баллончик',
     chalk: 'Мел',
     size: 'Размер',
+    goUp: 'Подняться',
+    article: 'Читать эссе в 98mag',
+    goDown: 'Опуститься',
     undo: 'Отменить мой последний след',
     stats: 'Статистика',
     admin: 'Модерация',
@@ -221,12 +227,12 @@ export const T = {
     title: 'Junction / Public',
     subtitle: 'Ричард Серра шығармасы негізіндегі ұжымдық қабырға',
     intro:
-      '2025 жылдың қыркүйегінде, Almaty Museum of Arts ашылғаннан кейін бір аптадан соң, Ричард Серраның «Junction» мүсінінде жазулар пайда болды. Қала ашуланды. Бұл жоба басқа сұрақ қояды: әркімнің өз қабырғасы болса ше? Мүсінге арналған осы оммаж арқылы өтіп, өз ізіңізді қалдырыңыз. Әр келуші бір ұжымдық туындыға үлес қосады.',
+      '2025 жылдың қыркүйегінде Almaty Museum of Arts ашылғаннан кейін бір аптадан соң Ричард Серраның «Junction» мүсінінен жазылған және тырналған есімдер табылды. Музей қылмыстық жауапкершілік туралы айтты, ал пікірлерде «мигранттар» мен «жабайылар» туралы жаза бастады. 98mag-та Кеша Башинский мұны «Көше „Junction“-ға оралады» деп атап, біржақты айыптау музейді ғибадатханаға айналдырады деп жазды, ал Серра өз болатын алыстан тамашалау үшін емес, ішінен жүріп өту үшін жасаған. Мұнда сол қабырғалардың шамамен жасалған нұсқасы: олардың арасында жүріп, үстіне жазуға болады. Бұл үшін ешкімге ештеңе болмайды, ал сіздің суретіңіз басқалардың суреттерінің жанында қалады.',
     credit:
       'Бұл көшірме емес, жеңілдетілген абстрактілі оммаж. Жоба Almaty Museum of Arts-пен де, Ричард Серраның мұрагерлерімен де байланысты емес. Коммерциялық емес.',
     enter: 'Кіру',
     howto:
-      'Қозғалу: WASD / көрсеткілер немесе джойстик. Қарау: сүйреңіз. Сурет салу: «Салу» батырмасын таңдап, қабырғаға жақындап, оның бетімен сүйреңіз.',
+      'Қозғалу: WASD / көрсеткілер немесе сол джойстик. Қарау: сүйреңіз немесе оң джойстик. Жоғары: E / бос орын немесе ▲, төмен: Q / C немесе ▼. Сурет салу: «Салу» батырмасын таңдап, қабырғаға жақындап, оның бетімен сүйреңіз.',
     walk: 'Жүру',
     draw: 'Салу',
     report: 'Шағым',
@@ -235,6 +241,9 @@ export const T = {
     spray: 'Баллон',
     chalk: 'Бор',
     size: 'Өлшем',
+    goUp: 'Жоғары көтерілу',
+    article: '98mag-тағы эссені оқу (орыс тілінде)',
+    goDown: 'Төмен түсу',
     undo: 'Соңғы ізімді өшіру',
     stats: 'Статистика',
     admin: 'Модерация',

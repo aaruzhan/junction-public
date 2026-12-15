@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildSculpture, makeRustTexture, makeFloorTexture } from './sculpture.js';
 import { drawStroke, redrawFace, strokeDistance, strokeCentroid, MAX_POINTS } from './paint.js';
-import { Walker, attachJoystick } from './controls.js';
+import { Walker, attachJoystick, attachClimb, EYE, TOP } from './controls.js';
 import { T, pickLang } from './i18n.js';
 import { CFG, REACH, AUTO_HIDE, COLORS } from './config.js';
 import { isVisible } from './visibility.js';
@@ -128,7 +128,11 @@ export async function start(adapterFactories) {
   const walker = new Walker(camera, colliders);
   if (coarse) {
     $('joy').hidden = false;
-    attachJoystick($('joy'), walker);
+    $('joyLook').hidden = false;
+    attachJoystick($('joy'), walker.joy);
+    attachJoystick($('joyLook'), walker.turn);
+    $('climb').hidden = false;
+    attachClimb($('btnUp'), $('btnDown'), walker);
   }
 
   function resize() {
@@ -234,7 +238,7 @@ export async function start(adapterFactories) {
   let mode = 'walk',
     color = COLORS[0],
     brush = 0,
-    width = 4;
+    width = 2;
   const sw = $('swatches');
   COLORS.forEach((c, i) => {
     const b = document.createElement('button');
@@ -799,7 +803,8 @@ export async function start(adapterFactories) {
     const nr = face.nrm(sNorm);
     const to = { x: target.x + nr.x * dist, z: target.z + nr.z * dist };
     to.yaw = Math.atan2(-(target.x - to.x), -(target.z - to.z));
-    to.pitch = Math.atan2(h - 1.6, dist) * 0.8;
+    to.y = Math.max(EYE, Math.min(TOP, h)); // rise to a high mark
+    to.pitch = Math.atan2(h - to.y, dist) * 0.8;
     cancelAnimationFrame(goAnim);
     if (cinema) exitCinema();
     if (!smooth || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -807,7 +812,7 @@ export async function start(adapterFactories) {
       walker.apply();
       return;
     }
-    const from = { x: walker.x, z: walker.z, yaw: walker.yaw, pitch: walker.pitch };
+    const from = { x: walker.x, y: walker.y, z: walker.z, yaw: walker.yaw, pitch: walker.pitch };
     let dy = to.yaw - from.yaw;
     dy = Math.atan2(Math.sin(dy), Math.cos(dy)); // turn the short way round
     const t0 = performance.now(),
@@ -817,6 +822,7 @@ export async function start(adapterFactories) {
         e = k * k * (3 - 2 * k);
       walker.x = from.x + (to.x - from.x) * e;
       walker.z = from.z + (to.z - from.z) * e;
+      walker.y = from.y + (to.y - from.y) * e;
       walker.yaw = from.yaw + dy * e;
       walker.pitch = from.pitch + (to.pitch - from.pitch) * e;
       walker.apply();
