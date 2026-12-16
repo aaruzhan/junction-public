@@ -6,7 +6,7 @@
 - Visitors start at a random spot, sometimes inside the corridors.
 - Brush sizes closer to real ones: 0.5–12 cm, 2 cm by default. Migration `005_thinner_old_marks.sql` halves
   the width of marks made before the change.
-- **Others** (off by default): other visitors show as small soft clouds. On the website only people who turn
+- **Others** (off by default): other visitors show as small coloured glass spheres on a thin line to the floor. On the website only people who turn
   it on share where they are, under a random key per visit; positions are never stored.
 - Walk and Draw are the main actions; Report and Remove are behind a small "…". Everyone can remove their
   own marks (not only the last one); moderators can hide anyone's. Reporting your own mark says so.

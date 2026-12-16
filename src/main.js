@@ -987,43 +987,37 @@ export async function start(adapterFactories) {
   // ---------- presence: other visitors walking around ----------
   let room = null,
     myHue = Math.floor(Math.random() * 360);
-  // Other visitors are shown, if you want, as small soft clouds: no bodies, no names.
+  // Other visitors are shown, if you want, as a clear glass sphere at head height on a thin line down to
+  // the floor (so you can tell where someone stands, even when they fly): no bodies, no names.
   const ghosts = new Map();
-  const cloudTex = (() => {
-    const c = document.createElement('canvas');
-    c.width = c.height = 128;
-    const ctx = c.getContext('2d');
-    for (const [x, y, r] of [
-      [64, 70, 38],
-      [40, 74, 26],
-      [88, 74, 26],
-      [52, 54, 26],
-      [78, 56, 24],
-    ]) {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'rgba(255,255,255,0.55)');
-      g.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 128, 128);
-    }
-    const tex = new THREE.CanvasTexture(c);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
-  })();
+  const headGeo = new THREE.SphereGeometry(0.28, 24, 16);
+  const stemGeo = new THREE.CylinderGeometry(0.015, 0.015, 1, 8);
+  stemGeo.translate(0, 0.5, 0); // grows up from the floor
+  const GONE_MS = 4000; // keep someone a moment after they drop out of the list: updates can blink
   function ghostFor(id) {
     let gObj = ghosts.get(id);
     if (!gObj) {
-      const mat = new THREE.SpriteMaterial({
-        map: cloudTex,
+      const headMat = new THREE.MeshStandardMaterial({
+        color: 0x3b82c4,
         transparent: true,
-        opacity: 0.85,
+        opacity: 0.55,
+        roughness: 0.15,
+        metalness: 0.1,
         depthWrite: false,
       });
-      const mesh = new THREE.Sprite(mat);
-      mesh.scale.set(1.5, 1.5, 1);
+      const stemMat = new THREE.MeshBasicMaterial({
+        color: 0x3b82c4,
+        transparent: true,
+        opacity: 0.35,
+        depthWrite: false,
+      });
+      const head = new THREE.Mesh(headGeo, headMat);
+      const stem = new THREE.Mesh(stemGeo, stemMat);
+      const mesh = new THREE.Group();
+      mesh.add(head, stem);
       mesh.visible = false;
       scene.add(mesh);
-      gObj = { mesh, x: 0, y: EYE, z: 0, tx: 0, ty: EYE, tz: 0, phase: Math.random() * 6, fresh: true };
+      gObj = { mesh, head, stem, x: 0, y: EYE, z: 0, tx: 0, ty: EYE, tz: 0, fresh: true, missing: 0 };
       ghosts.set(id, gObj);
     }
     return gObj;
@@ -1032,27 +1026,41 @@ export async function start(adapterFactories) {
     const gObj = ghosts.get(id);
     if (!gObj) return;
     scene.remove(gObj.mesh);
-    gObj.mesh.material.dispose();
+    gObj.head.material.dispose();
+    gObj.stem.material.dispose();
     ghosts.delete(id);
   }
-  // one peer's position: [x, z] or [x, z, eye height]; a hue tints the cloud a little
+  // one peer's position: [x, z] or [x, z, eye height]; their hue colours the sphere
   function placeGhost(id, pos, hue) {
     if (!Array.isArray(pos) || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
     const gObj = ghostFor(id);
+    gObj.missing = 0;
     gObj.tx = Math.max(-30, Math.min(30, pos[0]));
     gObj.tz = Math.max(-30, Math.min(30, pos[1]));
     gObj.ty = Number.isFinite(pos[2]) ? Math.max(EYE, Math.min(TOP, pos[2])) : EYE;
     if (gObj.fresh) [gObj.x, gObj.y, gObj.z, gObj.fresh] = [gObj.tx, gObj.ty, gObj.tz, false];
-    if (Number.isFinite(Number(hue))) gObj.mesh.material.color.setHSL((Number(hue) % 360) / 360, 0.35, 0.85);
+    if (Number.isFinite(Number(hue))) {
+      const h = (Number(hue) % 360) / 360;
+      gObj.head.material.color.setHSL(h, 0.6, 0.5); // clear colours: they show on white walls and on rust
+      gObj.stem.material.color.setHSL(h, 0.6, 0.45);
+    }
   }
-  // the whole list at once (the website's "others" channel)
+  // the whole list at once (the website's "others" channel). Someone missing from it is only removed after
+  // GONE_MS, so a blink while they move doesn't make them vanish and reappear.
   function setPeers(list) {
     const seen = new Set();
     for (const p of list.slice(0, 200)) {
       seen.add(p.id);
       placeGhost(p.id, p.p, p.hue);
     }
-    for (const id of [...ghosts.keys()]) if (!seen.has(id)) dropGhost(id);
+    const now = performance.now();
+    for (const [id, gObj] of ghosts) if (!seen.has(id) && !gObj.missing) gObj.missing = now;
+    if (!list.length) for (const id of [...ghosts.keys()]) dropGhost(id); // left the channel
+    updateOthersCount();
+  }
+  function updateOthersCount() {
+    const n = [...ghosts.values()].filter(g => !g.missing).length;
+    $('btnOthers').textContent = showOthers && n ? `${t('others')} \u00b7 ${n}` : t('others');
   }
 
   // "Others" toggle: off unless you turn it on; remembered in this browser
@@ -1080,6 +1088,7 @@ export async function start(adapterFactories) {
       othersSession = null;
     }
     if (on && !quiet) toast(t(adapter && adapter.joinOthers ? 'othersOnShared' : 'othersOn'));
+    updateOthersCount();
   }
   $('btnOthers').addEventListener('click', () => setOthers(!showOthers));
   let hereCount = 0;
@@ -1180,13 +1189,19 @@ export async function start(adapterFactories) {
           : t('none');
       }
     } else walker.update(dt);
-    for (const gObj of ghosts.values()) {
+    for (const [id, gObj] of ghosts) {
+      if (gObj.missing && now - gObj.missing > GONE_MS) {
+        dropGhost(id);
+        updateOthersCount();
+        continue;
+      }
       const k = Math.min(1, dt * 3);
       gObj.x += (gObj.tx - gObj.x) * k;
       gObj.y += (gObj.ty - gObj.y) * k;
       gObj.z += (gObj.tz - gObj.z) * k;
-      // a cloud floats around where the person's head is, drifting a little
-      gObj.mesh.position.set(gObj.x, gObj.y - 0.15 + Math.sin(now / 900 + gObj.phase) * 0.08, gObj.z);
+      gObj.mesh.position.set(gObj.x, 0, gObj.z);
+      gObj.head.position.y = gObj.y - 0.1;
+      gObj.stem.scale.y = Math.max(0.01, gObj.y - 0.38);
       gObj.mesh.visible = showOthers && !cinema;
     }
     const fps = window.__JUNCTION_SIM && window.__JUNCTION_SIM.fps;
@@ -1368,6 +1383,7 @@ export async function start(adapterFactories) {
               if (p.sameTab || p.kind !== 'viewer' || !p.presence) continue;
               placeGhost(p.peer, p.presence.p, p.presence.hue);
             }
+            updateOthersCount();
             updateHere();
           },
           () => {},

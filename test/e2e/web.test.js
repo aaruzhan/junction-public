@@ -86,14 +86,32 @@ test('Walk and Draw are the main actions; Report is behind "…"', async () => {
   assert.equal(await page.isVisible('[data-mode="report"]'), false);
 });
 
-test('other visitors show as clouds only with Others on', async () => {
-  await page.evaluate(() => window.__junction.setPeers([{ id: 'a', p: [2, 12, 1.6], hue: 120 }]));
-  const visible = () => page.evaluate(() => [...window.__junction.ghosts.values()].map(g => g.mesh.visible));
-  await page.waitForFunction(() => window.__junction.ghosts.size === 1);
-  assert.deepEqual(await visible(), [false]);
+test('other visitors show only with Others on, and a blink in the list does not make them vanish', async () => {
+  const ghosts = () =>
+    page.evaluate(() =>
+      [...window.__junction.ghosts.entries()].map(([id, g]) => [id, g.mesh.visible, !!g.missing]),
+    );
+  await page.evaluate(() =>
+    window.__junction.setPeers([
+      { id: 'a', p: [2, 12, 1.6], hue: 120 },
+      { id: 'b', p: [-2, 12, 5], hue: 30 },
+    ]),
+  );
+  assert.deepEqual(await ghosts(), [
+    ['a', false, false],
+    ['b', false, false],
+  ]);
   await page.tap('#btnOthers');
   assert.equal(await page.getAttribute('#btnOthers', 'aria-pressed'), 'true');
-  await page.waitForFunction(() => [...window.__junction.ghosts.values()][0].mesh.visible);
+  await page.waitForFunction(() => [...window.__junction.ghosts.values()].every(g => g.mesh.visible));
+  assert.match(await page.textContent('#btnOthers'), /2/);
+  // b drops out of one update: still shown for a moment, then removed
+  await page.evaluate(() => window.__junction.setPeers([{ id: 'a', p: [2.5, 12, 1.6], hue: 120 }]));
+  assert.deepEqual(
+    (await ghosts()).map(g => g[0]),
+    ['a', 'b'],
+  );
+  await page.waitForFunction(() => window.__junction.ghosts.size === 1, null, { timeout: 30000 });
   await page.tap('#btnOthers');
   await page.evaluate(() => window.__junction.setPeers([]));
   assert.equal(await page.evaluate(() => window.__junction.ghosts.size), 0);
