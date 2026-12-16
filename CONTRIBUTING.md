@@ -1,4 +1,4 @@
-# Contributing to Junction / Public
+# Contributing to Our Junction
 
 Thanks for your interest! This is a small art project, so contributions that keep it simple, fast on
 phones and welcoming to first-time visitors are the most useful.

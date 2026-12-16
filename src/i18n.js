@@ -3,10 +3,10 @@ export const LANGS = ['kk', 'ru', 'en'];
 
 export const T = {
   en: {
-    title: 'Junction / Public',
-    subtitle: 'A collective wall after Richard Serra',
+    title: 'Our Junction',
+    subtitle: 'A collective art wall after Richard Serra',
     intro:
-      'A week after the Almaty Museum of Arts opened in September 2025, names turned up on Richard Serra\u2019s Junction, written on the steel and scratched into it. The museum spoke of criminal charges. The comments spoke of \u201cmigrants\u201d and \u201csavages\u201d. Maybe it wasn\u2019t a lack of culture, though, but a sign that the museum and the city haven\u2019t yet found a way to talk to each other. Serra made his steel to be walked through, not admired from a distance.',
+      'A week after the Almaty Museum of Arts opened in September 2025, names turned up on Richard Serra\u2019s Junction, written on the steel and scratched into it. The museum spoke of criminal charges. The comments spoke of \u201cmigrants\u201d and \u201csavages\u201d. Maybe it wasn\u2019t a lack of culture, though, but a sign that the museum and the city haven\u2019t yet found a way to communicate with each other. Serra made his sculpture to be walked through, not admired from a distance.',
     intro2:
       'Art isn\u2019t only for the \u201ccultured\u201d, and it doesn\u2019t have to be looked at in silence. It comes alive only when people interact with it and take part in it. So here the walls are open to anyone: walk in and draw. What you leave becomes part of one shared work, and you become part of the community that makes it.',
     credit:
@@ -56,7 +56,7 @@ export const T = {
     noWebgl: 'Your browser can\u2019t show 3D graphics. Try a recent Chrome, Safari or Firefox.',
     aboutTitle: 'About this project',
     aboutWhat:
-      'Junction / Public is an independent, non-commercial art project: a shared virtual wall after Richard Serra\u2019s sculpture Junction (2011) at the Almaty Museum of Arts. Everyone who visits can leave marks, and together they become one collective artwork.',
+      'Our Junction is an independent, non-commercial art project: a shared virtual art wall after Richard Serra\u2019s sculpture Junction (2011) at the Almaty Museum of Arts. Everyone who visits can leave marks, and together they become one collective artwork.',
     howTitle: 'How it works',
     aboutHow:
       'Marks appear for everyone almost immediately. Anyone can report a mark: after several reports it is hidden automatically, and moderators remove hateful, sexual or personal content.',
@@ -122,10 +122,10 @@ export const T = {
     none: 'Nothing yet',
   },
   ru: {
-    title: 'Junction / Public',
-    subtitle: 'Коллективная стена по мотивам Ричарда Серры',
+    title: 'Наш перекрёсток',
+    subtitle: 'Коллективная арт-стена по мотивам Ричарда Серры',
     intro:
-      'Через неделю после открытия Almaty Museum of Arts в сентябре 2025 года на «Перекрёстке» Ричарда Серры появились надписи и нацарапанные на стали имена. Музей заговорил об уголовной ответственности, комментаторы — о «мигрантах» и «дикарях». Но, может быть, дело не в «отсутствии культуры», а в том, что музей и город ещё не научились разговаривать друг с другом. Серра ведь делал свою сталь для того, чтобы сквозь неё проходили, а не любовались ею издалека.',
+      'Через неделю после открытия Almaty Museum of Arts в сентябре 2025 года на «Перекрёстке» Ричарда Серры появились надписи и нацарапанные на стали имена. Музей заговорил об уголовной ответственности, комментаторы — о «мигрантах» и «дикарях». Но, может быть, дело не в «отсутствии культуры», а в том, что музей и город ещё не научились общаться друг с другом. Серра ведь делал свою скульптуру для того, чтобы сквозь неё проходили, а не любовались ею издалека.',
     intro2:
       'Искусство не только для «культурных», и на него не обязательно смотреть молча. Оно оживает, только когда люди взаимодействуют с ним и участвуют в нём. Поэтому здесь стены открыты для всех: заходите и рисуйте. То, что вы оставите, станет частью одной общей работы, а вы — частью сообщества, которое её создаёт.',
     credit:
@@ -177,7 +177,7 @@ export const T = {
     noWebgl: 'Ваш браузер не может показать 3D-графику. Попробуйте свежую версию Chrome, Safari или Firefox.',
     aboutTitle: 'О проекте',
     aboutWhat:
-      'Junction / Public — независимый некоммерческий арт-проект: общая виртуальная стена по мотивам скульптуры Ричарда Серры «Junction» (2011) в Almaty Museum of Arts. Каждый посетитель может оставить свой след, и вместе они складываются в одно коллективное произведение.',
+      '«Наш перекрёсток» — независимый некоммерческий арт-проект: общая виртуальная арт-стена по мотивам скульптуры Ричарда Серры «Junction» (2011) в Almaty Museum of Arts. Каждый посетитель может оставить свой след, и вместе они складываются в одно коллективное произведение.',
     howTitle: 'Как это работает',
     aboutHow:
       'Следы появляются для всех почти сразу. Любой может пожаловаться на след: после нескольких жалоб он скрывается автоматически, а модераторы удаляют оскорбительный, сексуальный или личный контент.',
@@ -253,10 +253,10 @@ export const T = {
     none: 'Пока ничего',
   },
   kk: {
-    title: 'Junction / Public',
-    subtitle: 'Ричард Серра шығармасы негізіндегі ұжымдық қабырға',
+    title: 'Біздің қиылыс',
+    subtitle: 'Ричард Серра шығармасы негізіндегі ұжымдық арт-қабырға',
     intro:
-      '2025 жылдың қыркүйегінде Almaty Museum of Arts ашылғаннан бір аптадан кейін Ричард Серраның «Junction» мүсінінде жазулар мен болатқа тырналған есімдер пайда болды. Музей қылмыстық жауапкершілік туралы айтты, ал пікірлерде «мигранттар» мен «жабайылар» туралы сөз болды. Бірақ мүмкін мәселе «мәдениеттің жоқтығында» емес, музей мен қаланың әлі бір-бірімен тіл табыса алмағанында шығар. Ал Серра өз болатын алыстан тамашалау үшін емес, ішінен жүріп өту үшін жасаған.',
+      '2025 жылдың қыркүйегінде Almaty Museum of Arts ашылғаннан бір аптадан кейін Ричард Серраның «Junction» мүсінінде жазулар мен болатқа тырналған есімдер пайда болды. Музей қылмыстық жауапкершілік туралы айтты, ал пікірлерде «мигранттар» мен «жабайылар» туралы сөз болды. Бірақ мүмкін мәселе «мәдениеттің жоқтығында» емес, музей мен қаланың әлі бір-бірімен қарым-қатынас жасай алмағанында шығар. Ал Серра өз мүсінін алыстан тамашалау үшін емес, ішінен жүріп өту үшін жасаған.',
     intro2:
       'Өнер тек «мәдениеттілерге» ғана арналмаған, және оған үнсіз қарап тұру міндетті емес. Ол адамдар онымен әрекеттесіп, оған қатысқанда ғана жанданады. Сондықтан мұнда қабырғалар бәріне ашық: кіріңіз де, сурет салыңыз. Сіз қалдырған із бір ортақ туындының бөлігіне айналады, ал сіз оны бірге жасайтын қауымдастықтың бөлігі боласыз.',
     credit:
@@ -310,7 +310,7 @@ export const T = {
       'Браузеріңіз 3D графиканы көрсете алмайды. Chrome, Safari немесе Firefox-тың жаңа нұсқасын қолданып көріңіз.',
     aboutTitle: 'Жоба туралы',
     aboutWhat:
-      'Junction / Public — тәуелсіз, коммерциялық емес өнер жобасы: Almaty Museum of Arts-тағы Ричард Серраның «Junction» (2011) мүсіні негізінде жасалған ортақ виртуалды қабырға. Әр келуші өз ізін қалдыра алады, ал барлық іздер бірігіп бір ұжымдық туындыға айналады.',
+      '«Біздің қиылыс» — тәуелсіз, коммерциялық емес өнер жобасы: Almaty Museum of Arts-тағы Ричард Серраның «Junction» (2011) мүсіні негізінде жасалған ортақ виртуалды арт-қабырға. Әр келуші өз ізін қалдыра алады, ал барлық іздер бірігіп бір ұжымдық туындыға айналады.',
     howTitle: 'Қалай жұмыс істейді',
     aboutHow:
       'Іздер барлығына бірден дерлік көрінеді. Кез келген адам ізге шағымдана алады: бірнеше шағымнан кейін із автоматты түрде жасырылады, ал модераторлар қорлайтын, жыныстық немесе жеке мазмұнды өшіреді.',

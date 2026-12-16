@@ -22,4 +22,4 @@ http
       res.writeHead(404).end('not found');
     }
   })
-  .listen(PORT, () => console.log(`Junction / Public: http://localhost:${PORT}`));
+  .listen(PORT, () => console.log(`Our Junction: http://localhost:${PORT}`));

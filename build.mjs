@@ -10,7 +10,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, copyFileSync } from
 const env = process.env;
 
 // ---------- site metadata (used for link previews on the web build) ----------
-const TITLE = 'Junction / Public';
+const TITLE = 'Our Junction';
 const DESCRIPTION =
   'Оставьте свой след на виртуальной стене по мотивам скульптуры Ричарда Серры «Junction» — коллективное произведение жителей Алматы и не только. · Ричард Серраның «Junction» мүсіні негізіндегі ортақ қабырғаға өз ізіңізді қалдырыңыз.';
 // Absolute site URL for preview images. On Vercel it is detected automatically.

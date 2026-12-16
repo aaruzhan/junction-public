@@ -1,4 +1,4 @@
-# Junction / Public
+# Our Junction
 
 **A shared virtual wall after Richard Serra's *Junction* (2011). Walk through it in your browser and leave your mark.**
 
@@ -12,7 +12,7 @@ In September 2025, a week after the Almaty Museum of Arts opened, writing appear
 sculpture *Junction*. The city was outraged. This project asks a different question: what if everyone
 had a wall?
 
-*Junction / Public* is a first-person 3D space with curved, leaning steel plates. Visitors walk through it
+*Our Junction* is a first-person 3D space with curved, leaning steel plates. Visitors walk through it
 on a phone or computer and draw on the walls with a marker, spray or chalk. Every mark is saved and shown
 to everyone, so over time the walls become one collective artwork.
 

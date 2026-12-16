@@ -2,7 +2,7 @@
 
 ## Overview
 
-Junction / Public is a static, single-page app. `build.mjs` bundles the JavaScript with esbuild and inlines
+Our Junction is a static, single-page app. `build.mjs` bundles the JavaScript with esbuild and inlines
 it, together with the CSS, into `src/template.html`, so each build target is **one HTML file** with no other
 assets (apart from the optional `og.png` preview image).
 
