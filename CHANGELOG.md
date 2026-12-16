@@ -12,7 +12,8 @@
   own marks (not only the last one); moderators can hide anyone's. Reporting your own mark says so.
 - Drawings at a more human scale: you draw from at most 2 m (was 3 m), and tapping a far wall stops 1 m from
   it. Migration `006_smaller_old_drawings.sql` shrinks earlier drawings to half size.
-- Look almost straight down or up; R / F tilt the view on a keyboard.
+- Look almost straight down or up. Arrow keys now turn the head (← → and ↑ ↓); W A S D walk.
+- The inner plates no longer cross near the top: all four twist the same way.
 - Phones: the intro dialog fits the visible screen and scrolls; hints no longer sit under a thumb.
 - A new intro, with a link to Kesha Bashinsky's essay in 98mag.
 - Browser tests wait for conditions instead of fixed times; `E2E_SLOW=6` simulates a slow CI runner.

@@ -19,7 +19,9 @@ function plateDefs() {
     const cx = Math.cos(dir) * (d + r),
       cz = Math.sin(dir) * (d + r);
     const back = dir + Math.PI; // angle from C toward the origin
-    defs.push({ cx, cz, r, a0: back - span, a1: back + span, tilt0: k % 2 ? -9 : 9, tilt1: k % 2 ? 7 : -7 });
+    // all four twist the same way, from leaning in to leaning out: if neighbours twisted in opposite
+    // directions, their tips would lean into each other and cross near the top
+    defs.push({ cx, cz, r, a0: back - span, a1: back + span, tilt0: -9, tilt1: 7 });
   }
   // Outer ring: 4 longer plates on the axes, concentric with the centre.
   for (let k = 0; k < 4; k++) {

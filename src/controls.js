@@ -42,8 +42,8 @@ export class Walker {
     let f = 0,
       s = 0,
       turn = 0;
-    if (k.has('KeyW') || k.has('ArrowUp')) f += 1;
-    if (k.has('KeyS') || k.has('ArrowDown')) f -= 1;
+    if (k.has('KeyW')) f += 1;
+    if (k.has('KeyS')) f -= 1;
     if (k.has('KeyA')) s -= 1;
     if (k.has('KeyD')) s += 1;
     if (k.has('ArrowLeft')) turn += 1;
@@ -52,8 +52,9 @@ export class Walker {
     s += this.joy.x;
     this.yaw += turn * dt * 1.8 - this.turn.x * dt * 2.2;
     let tilt = -this.turn.y;
-    if (k.has('KeyR')) tilt += 1;
-    if (k.has('KeyF')) tilt -= 1;
+    // arrows turn the head: left / right, and up / down
+    if (k.has('ArrowUp')) tilt += 1;
+    if (k.has('ArrowDown')) tilt -= 1;
     if (tilt) this.pitch = Math.max(-PITCH, Math.min(PITCH, this.pitch + tilt * dt * 1.4));
     const len = Math.hypot(f, s);
     if (len > 1) {
