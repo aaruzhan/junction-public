@@ -1,5 +1,5 @@
 {
-  "name": "junction-public",
+  "name": "our-junction",
   "version": "1.1.0",
   "description": "A shared virtual wall after Richard Serra's Junction (2011): walk through it in your browser and leave your mark.",
   "scripts": {
@@ -31,11 +31,11 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aaruzhan/junction-public.git"
+    "url": "git+https://github.com/aaruzhan/our-junction.git"
   },
   "homepage": "https://junction-public.vercel.app",
   "bugs": {
-    "url": "https://github.com/aaruzhan/junction-public/issues"
+    "url": "https://github.com/aaruzhan/our-junction/issues"
   },
   "private": true
 }

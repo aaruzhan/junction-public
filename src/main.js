@@ -1018,7 +1018,7 @@ export async function start(adapterFactories) {
   $('btnSnapshot').addEventListener('click', () => {
     renderer.render(scene, camera);
     canvas.toBlob(
-      b => b && saveFile(`junction-public-${new Date().toISOString().slice(0, 10)}.png`, b),
+      b => b && saveFile(`our-junction-${new Date().toISOString().slice(0, 10)}.png`, b),
       'image/png',
     );
   });
@@ -1030,7 +1030,7 @@ export async function start(adapterFactories) {
       people: S.people,
     });
     saveFile(
-      `junction-public-data-${new Date().toISOString().slice(0, 10)}.csv`,
+      `our-junction-data-${new Date().toISOString().slice(0, 10)}.csv`,
       new Blob([csv], { type: 'text/csv' }),
     );
   });

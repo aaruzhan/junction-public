@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please **don't open a public issue** for security problems. Use GitHub's
-[private vulnerability reporting](https://github.com/aaruzhan/junction-public/security/advisories/new)
+[private vulnerability reporting](https://github.com/aaruzhan/our-junction/security/advisories/new)
 instead. Describe what you found and how to reproduce it. You'll get a reply as soon as possible.
 
 Especially interesting: ways to change or delete other people's marks, bypass the review window, rate

@@ -2,7 +2,7 @@
 
 **A shared virtual wall after Richard Serra's *Junction* (2011). Walk through it in your browser and leave your mark.**
 
-[![CI](https://github.com/aaruzhan/junction-public/actions/workflows/ci.yml/badge.svg)](https://github.com/aaruzhan/junction-public/actions/workflows/ci.yml)
+[![CI](https://github.com/aaruzhan/our-junction/actions/workflows/ci.yml/badge.svg)](https://github.com/aaruzhan/our-junction/actions/workflows/ci.yml)
 
 **Live:** https://junction-public.vercel.app · Kazakh, Russian, English
 
@@ -47,8 +47,8 @@ to everyone, so over time the walls become one collective artwork.
 You need [Node.js](https://nodejs.org) 22.9 or newer.
 
 ```sh
-git clone https://github.com/aaruzhan/junction-public.git
-cd junction-public
+git clone https://github.com/aaruzhan/our-junction.git
+cd our-junction
 npm install
 npm start          # builds and serves http://localhost:8080
 ```
