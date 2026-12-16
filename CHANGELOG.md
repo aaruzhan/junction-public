@@ -1,13 +1,13 @@
 # Changelog
 
-## Unreleased: moving around, seeing others
+## Unreleased: moving around
 
 - Two joysticks on touch screens (walk, look), and flying: up to 9 m for a view from above, over the plates.
 - Visitors start at a random spot, sometimes inside the corridors.
 - Brush sizes closer to real ones: 0.5–12 cm, 2 cm by default. Migration `005_thinner_old_marks.sql` halves
   the width of marks made before the change.
-- **Others** (off by default): other visitors show as small coloured glass spheres on a thin line to the floor, moving about four times a second. On the website only people who turn
-  it on share where they are, under a random key per visit; positions are never stored.
+- Someone else's new mark appears with a brief soft glow, so you notice people drawing, even across the hall.
+  The artifact build no longer shows other visitors as grey capsules; the "N here now" count stays.
 - Walk and Draw are the main actions; Report and Remove are behind a small "…". Everyone can remove their
   own marks (not only the last one); moderators can hide anyone's. Reporting your own mark says so.
 - Drawings at a more human scale: you draw from at most 2 m (was 3 m), and tapping a far wall stops 1 m from
@@ -15,7 +15,7 @@
 - Look almost straight down or up. Arrow keys now turn the head (← → and ↑ ↓); W A S D walk.
 - The inner plates no longer cross near the top: all four twist the same way.
 - Phones: the intro dialog fits the visible screen and scrolls; hints no longer sit under a thumb.
-- A new intro, with a link to Kesha Bashinsky's essay in 98mag.
+- A new intro, and a further-reading link in About.
 - Browser tests wait for conditions instead of fixed times; `E2E_SLOW=6` simulates a slow CI runner.
 
 ## Unreleased: open-source release

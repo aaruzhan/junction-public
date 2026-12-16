@@ -203,6 +203,48 @@ export async function start(adapterFactories) {
   let active = null; // stroke in progress
   let cinema = null; // 'timelapse' | 'overview' | null
 
+  // ---------- glow: new marks by others ----------
+  const glows = [];
+  const GLOW_MS = 2600;
+  const seenKeys = new Set();
+  const loadedAt = Date.now();
+  let glowReady = false; // not for what is already on the walls when you arrive
+  const glowTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,244,220,1)');
+    g.addColorStop(0.35, 'rgba(255,226,180,0.45)');
+    g.addColorStop(1, 'rgba(255,226,180,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  })();
+  function glowAt(s) {
+    const face = faces[s.f];
+    if (!face) return;
+    const c = strokeCentroid(s);
+    const sN = Math.min(1, Math.max(0, c.x / 100 / face.L));
+    const at = face.pos(sN, Math.min(face.H, Math.max(0, c.y / 100))).addScaledVector(face.nrm(sN), 0.25); // off the wall, so the curve doesn't cut it
+    const sprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: glowTex,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    sprite.position.copy(at);
+    scene.add(sprite);
+    // about the size of the mark: at least half a metre, at most a metre and a half
+    let w = 0;
+    for (let i = 0; i + 1 < s.p.length; i += 2) w = Math.max(w, Math.hypot(s.p[i] - c.x, s.p[i + 1] - c.y));
+    glows.push({ sprite, t0: performance.now(), size: Math.min(1.5, Math.max(0.5, (w / 100) * 2.4)) });
+  }
+
   function refresh() {
     const view = { ...S, me, now: Date.now() };
     const byFace = new Map();
@@ -217,6 +259,13 @@ export async function start(adapterFactories) {
     all.sort((a, b) => a.t - b.t);
     S.visibleByFace = byFace;
     S.visibleAll = all;
+    // someone else's new mark appears with a brief glow, so you notice people drawing, even across the hall
+    let fresh = 0;
+    for (const s of all) {
+      if (seenKeys.has(s.key)) continue;
+      seenKeys.add(s.key);
+      if (glowReady && s.author !== me.id && s.t > loadedAt - S.delayMs - 60000 && fresh++ < 12) glowAt(s);
+    }
     if (cinema === 'timelapse') return;
     for (const face of faces) {
       const list = (byFace.get(face.id) || []).slice();
@@ -984,113 +1033,8 @@ export async function start(adapterFactories) {
     );
   });
 
-  // ---------- presence: other visitors walking around ----------
-  let room = null,
-    myHue = Math.floor(Math.random() * 360);
-  // Other visitors are shown, if you want, as a clear glass sphere at head height on a thin line down to
-  // the floor (so you can tell where someone stands, even when they fly): no bodies, no names.
-  const ghosts = new Map();
-  const headGeo = new THREE.SphereGeometry(0.14, 24, 16);
-  const stemGeo = new THREE.CylinderGeometry(0.015, 0.015, 1, 8);
-  stemGeo.translate(0, 0.5, 0); // grows up from the floor
-  const GONE_MS = 4000; // keep someone a moment after they drop out of the list: updates can blink
-  function ghostFor(id) {
-    let gObj = ghosts.get(id);
-    if (!gObj) {
-      const headMat = new THREE.MeshStandardMaterial({
-        color: 0x3b82c4,
-        transparent: true,
-        opacity: 0.55,
-        roughness: 0.15,
-        metalness: 0.1,
-        depthWrite: false,
-      });
-      const stemMat = new THREE.MeshBasicMaterial({
-        color: 0x3b82c4,
-        transparent: true,
-        opacity: 0.35,
-        depthWrite: false,
-      });
-      const head = new THREE.Mesh(headGeo, headMat);
-      const stem = new THREE.Mesh(stemGeo, stemMat);
-      const mesh = new THREE.Group();
-      mesh.add(head, stem);
-      mesh.visible = false;
-      scene.add(mesh);
-      gObj = { mesh, head, stem, x: 0, y: EYE, z: 0, tx: 0, ty: EYE, tz: 0, fresh: true, missing: 0 };
-      ghosts.set(id, gObj);
-    }
-    return gObj;
-  }
-  function dropGhost(id) {
-    const gObj = ghosts.get(id);
-    if (!gObj) return;
-    scene.remove(gObj.mesh);
-    gObj.head.material.dispose();
-    gObj.stem.material.dispose();
-    ghosts.delete(id);
-  }
-  // one peer's position: [x, z] or [x, z, eye height]; their hue colours the sphere
-  function placeGhost(id, pos, hue) {
-    if (!Array.isArray(pos) || !Number.isFinite(pos[0]) || !Number.isFinite(pos[1])) return;
-    const gObj = ghostFor(id);
-    gObj.missing = 0;
-    gObj.tx = Math.max(-30, Math.min(30, pos[0]));
-    gObj.tz = Math.max(-30, Math.min(30, pos[1]));
-    gObj.ty = Number.isFinite(pos[2]) ? Math.max(EYE, Math.min(TOP, pos[2])) : EYE;
-    if (gObj.fresh) [gObj.x, gObj.y, gObj.z, gObj.fresh] = [gObj.tx, gObj.ty, gObj.tz, false];
-    if (Number.isFinite(Number(hue))) {
-      const h = (Number(hue) % 360) / 360;
-      gObj.head.material.color.setHSL(h, 0.6, 0.5); // clear colours: they show on white walls and on rust
-      gObj.stem.material.color.setHSL(h, 0.6, 0.45);
-    }
-  }
-  // the whole list at once (the website's "others" channel). Someone missing from it is only removed after
-  // GONE_MS, so a blink while they move doesn't make them vanish and reappear.
-  function setPeers(list) {
-    const seen = new Set();
-    for (const p of list.slice(0, 200)) {
-      seen.add(p.id);
-      placeGhost(p.id, p.p, p.hue);
-    }
-    const now = performance.now();
-    for (const [id, gObj] of ghosts) if (!seen.has(id) && !gObj.missing) gObj.missing = now;
-    if (!list.length) for (const id of [...ghosts.keys()]) dropGhost(id); // left the channel
-    updateOthersCount();
-  }
-  function updateOthersCount() {
-    const n = [...ghosts.values()].filter(g => !g.missing).length;
-    $('btnOthers').textContent = showOthers && n ? `${t('others')} \u00b7 ${n}` : t('others');
-  }
-
-  // "Others" toggle: off unless you turn it on; remembered in this browser
-  let showOthers = false,
-    othersSession = null;
-  try {
-    showOthers = localStorage.getItem('junction-others') === '1';
-  } catch {
-    // storage blocked: just start with it off
-  }
-  function setOthers(on, quiet = false) {
-    showOthers = on;
-    $('btnOthers').classList.toggle('on', on);
-    $('btnOthers').setAttribute('aria-pressed', String(on));
-    try {
-      localStorage.setItem('junction-others', on ? '1' : '0');
-    } catch {
-      // not remembered, that's fine
-    }
-    if (on && adapter && adapter.joinOthers && !othersSession) {
-      othersSession = adapter.joinOthers(setPeers);
-      lastSent = '';
-    } else if (!on && othersSession) {
-      othersSession.leave();
-      othersSession = null;
-    }
-    if (on && !quiet) toast(t(adapter && adapter.joinOthers ? 'othersOnShared' : 'othersOn'));
-    updateOthersCount();
-  }
-  $('btnOthers').addEventListener('click', () => setOthers(!showOthers));
+  // ---------- presence: how many people are here ----------
+  let room = null;
   let hereCount = 0;
   function updateHere() {
     if (!room && !hereCount) return;
@@ -1098,18 +1042,6 @@ export async function start(adapterFactories) {
     $('here').hidden = n < 1;
     $('here').textContent = t('here', Math.max(1, n));
   }
-  // where you are, for others: about four times a second while you move, nothing while you stand still
-  let lastSent = '';
-  setInterval(() => {
-    if (!room && !othersSession) return;
-    const r = v => Math.round(v * 10) / 10;
-    const msg = [r(walker.x), r(walker.z), r(walker.y)];
-    const k = msg.join(',');
-    if (k === lastSent) return;
-    lastSent = k;
-    if (room) room.presence({ p: msg, hue: myHue }).catch(() => {});
-    if (othersSession) othersSession.move({ p: msg, hue: myHue });
-  }, 250);
 
   // ---------- loop ----------
   let last = performance.now();
@@ -1187,20 +1119,20 @@ export async function start(adapterFactories) {
           : t('none');
       }
     } else walker.update(dt);
-    for (const [id, gObj] of ghosts) {
-      if (gObj.missing && now - gObj.missing > GONE_MS) {
-        dropGhost(id);
-        updateOthersCount();
+    for (let i = glows.length - 1; i >= 0; i--) {
+      const gl = glows[i];
+      const k = (now - gl.t0) / GLOW_MS;
+      if (k >= 1) {
+        scene.remove(gl.sprite);
+        gl.sprite.material.dispose();
+        glows.splice(i, 1);
         continue;
       }
-      const k = Math.min(1, dt * 10); // catch up within about a tenth of a second: smooth, not laggy
-      gObj.x += (gObj.tx - gObj.x) * k;
-      gObj.y += (gObj.ty - gObj.y) * k;
-      gObj.z += (gObj.tz - gObj.z) * k;
-      gObj.mesh.position.set(gObj.x, 0, gObj.z);
-      gObj.head.position.y = gObj.y - 0.1;
-      gObj.stem.scale.y = Math.max(0.01, gObj.y - 0.24);
-      gObj.mesh.visible = showOthers && !cinema;
+      // swells, then fades: easy to catch from the corner of your eye, gone in a moment
+      const e = 1 - (1 - k) * (1 - k);
+      gl.sprite.scale.setScalar(gl.size * (0.6 + 0.9 * e));
+      gl.sprite.material.opacity = 0.9 * (1 - k);
+      gl.sprite.visible = cinema !== 'timelapse';
     }
     const fps = window.__JUNCTION_SIM && window.__JUNCTION_SIM.fps;
     if (!fps || now - lastRender >= 1000 / fps) {
@@ -1212,7 +1144,7 @@ export async function start(adapterFactories) {
   }
   requestAnimationFrame(frame);
   applyLang();
-  window.__junction = { walker, faces, state: S, ghosts, setPeers }; // handy for debugging and tests
+  window.__junction = { walker, faces, state: S, glows }; // handy for debugging and tests
   if (window.__JUNCTION_SIM) {
     // Simulation hooks: let scripted test visitors use the same code paths as real input.
     window.__junction.sim = {
@@ -1299,7 +1231,6 @@ export async function start(adapterFactories) {
     renderStatus();
   };
   storeState = 'ok';
-  setOthers(showOthers, true);
   $('btnAdmin').hidden = !me.isAdmin;
   // everyone who can draw can remove their own marks; moderators can hide anyone's
   document.querySelector('[data-mode="erase"]').hidden = !me.isAdmin && !me.canWrite;
@@ -1312,6 +1243,7 @@ export async function start(adapterFactories) {
       }
       S.strokes = map;
       refresh();
+      if (!glowReady) setTimeout(() => (glowReady = true), 1500); // after the first load has been painted
     },
     hidden(set, restored) {
       for (const k of set) {
@@ -1374,14 +1306,9 @@ export async function start(adapterFactories) {
       .then(r => {
         if (!r) return;
         room = r;
+        r.presence({ at: Date.now() }).catch(() => {});
         r.onPeers(
-          ch => {
-            for (const p of ch.left) dropGhost(p.peer);
-            for (const p of ch.peers) {
-              if (p.sameTab || p.kind !== 'viewer' || !p.presence) continue;
-              placeGhost(p.peer, p.presence.p, p.presence.hue);
-            }
-            updateOthersCount();
+          () => {
             updateHere();
           },
           () => {},

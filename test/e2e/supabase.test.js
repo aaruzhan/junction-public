@@ -32,9 +32,16 @@ test('first load comes from the snapshot, not one big query per visitor', async 
   );
 });
 
-test('new marks by others appear, removed ones disappear', async () => {
+test('new marks by others appear with a glow, removed ones disappear', async () => {
+  // what was already there when the page opened doesn't glow
+  assert.equal(await page.evaluate(() => window.__junction.glows.length), 0);
   const later = fake.addStroke({ face: 1 });
   await waitVisible(2);
+  assert.ok(
+    (await page.evaluate(() => window.__junction.glows.length)) > 0,
+    'a new mark by someone else glows',
+  );
+  await page.waitForFunction(() => window.__junction.glows.length === 0, null, { timeout: 30000 }); // then fades
   Object.assign(later, { hidden: true, updated_at: fake.stamp() });
   await waitVisible(1);
   assert.deepEqual(await visibleKeys(page), [`${early.author}/${early.id}`]);

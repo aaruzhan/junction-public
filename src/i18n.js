@@ -6,7 +6,7 @@ export const T = {
     title: 'Junction / Public',
     subtitle: 'A collective wall after Richard Serra',
     intro:
-      'A week after the Almaty Museum of Arts opened in September 2025, names turned up on Richard Serra’s Junction, written on the steel and scratched into it. The museum spoke of criminal charges. The comments spoke of “migrants” and “savages”. In 98mag, Kesha Bashinsky saw something else: the street coming back to Junction, and a museum that, by condemning its visitors, was turning itself into a temple. Serra made his steel to be walked through, not admired from a distance.',
+      'A week after the Almaty Museum of Arts opened in September 2025, names turned up on Richard Serra\u2019s Junction, written on the steel and scratched into it. The museum spoke of criminal charges. The comments spoke of \u201cmigrants\u201d and \u201csavages\u201d. Maybe it wasn\u2019t a lack of culture, though, but a sign that the museum and the city haven\u2019t yet found a way to talk to each other. Serra made his steel to be walked through, not admired from a distance.',
     intro2:
       'Art shouldn’t belong only to people who already feel at home in museums. It is one of the ways a city talks about itself, and there is room in that conversation for everyone. So here the walls are open again, to anyone. Walk in and draw. What you leave becomes part of one shared work, and you become part of the community that makes it.',
     credit:
@@ -30,11 +30,8 @@ export const T = {
     kLook: 'drag to look around',
     kFly: 'fly up / down, or ▲ ▼ on the right',
     kRun: 'hold to go faster',
-    others: 'Others',
-    othersOn: 'Other visitors show as small coloured spheres.',
-    othersOnShared:
-      'Other visitors show as small coloured spheres. While this is on, they can see yours too (no name or ID, just where you are).',
-    article: 'Read the essay in 98mag (in Russian)',
+    readTitle: 'Further reading',
+    article: '\u201cThe street returns to Junction\u201d, 98mag (in Russian)',
     goDown: 'Fly down (Q)',
     undo: 'Undo my last',
     stats: 'Stats',
@@ -67,7 +64,7 @@ export const T = {
       'Please don\u2019t post hate, insults, sexual content, advertising or other people\u2019s personal information (names with phone numbers, addresses).',
     privacyTitle: 'Privacy',
     aboutPrivacy:
-      'No account, name or email is needed. Your browser gets a random anonymous ID so you can undo your own marks. We store your marks, when they were made and, only if you choose to give them, your city and a short comment, which are shown publicly in the stats without being linked to your marks. If you turn on \u201cOthers\u201d, where you are in the space is shared with others who have it on, under a random key that changes every visit; it is never stored. We don\u2019t use advertising or tracking cookies. Visits are counted without cookies and without identifying you.',
+      'No account, name or email is needed. Your browser gets a random anonymous ID so you can undo your own marks. We store your marks, when they were made and, only if you choose to give them, your city and a short comment, which are shown publicly in the stats without being linked to your marks. We don\u2019t use advertising or tracking cookies. Visits are counted without cookies and without identifying you.',
     contactTitle: 'Contact',
     autoHidden: 'auto-hidden',
     restore: 'Restore',
@@ -127,7 +124,7 @@ export const T = {
     title: 'Junction / Public',
     subtitle: 'Коллективная стена по мотивам Ричарда Серры',
     intro:
-      'Через неделю после открытия Almaty Museum of Arts в сентябре 2025 года на «Перекрёстке» Ричарда Серры появились надписи и нацарапанные на стали имена. Музей заговорил об уголовной ответственности, комментаторы — о «мигрантах» и «дикарях». Кеша Башинский в 98mag увидел в этом другое: улица возвращается к «Перекрёстку», а одностороннее осуждение превращает музей в храм. Серра ведь делал свою сталь для того, чтобы сквозь неё проходили, а не любовались ею издалека.',
+      'Через неделю после открытия Almaty Museum of Arts в сентябре 2025 года на «Перекрёстке» Ричарда Серры появились надписи и нацарапанные на стали имена. Музей заговорил об уголовной ответственности, комментаторы — о «мигрантах» и «дикарях». Но, может быть, дело не в «отсутствии культуры», а в том, что музей и город ещё не научились разговаривать друг с другом. Серра ведь делал свою сталь для того, чтобы сквозь неё проходили, а не любовались ею издалека.',
     intro2:
       'Искусство не должно принадлежать только тем, кто и так чувствует себя в музее как дома. Это один из способов, которым город говорит о себе, и в этом разговоре есть место каждому. Поэтому здесь стены снова открыты — для всех. Заходите и рисуйте. То, что вы оставите, станет частью одной общей работы, а вы — частью сообщества, которое её создаёт.',
     credit:
@@ -151,11 +148,8 @@ export const T = {
     kLook: 'тяните, чтобы осмотреться',
     kFly: 'взлететь / опуститься, или ▲ ▼ справа',
     kRun: 'держите, чтобы быстрее',
-    others: 'Другие',
-    othersOn: 'Другие посетители видны как небольшие цветные шары.',
-    othersOnShared:
-      'Другие посетители видны как небольшие цветные шары. Пока это включено, они видят и ваше (без имени и ID, только где вы).',
-    article: 'Читать эссе в 98mag',
+    readTitle: 'Почитать',
+    article: '«Улица возвращается к „Перекрёстку“», 98mag',
     goDown: 'Опуститься (Q)',
     undo: 'Отменить мой последний след',
     stats: 'Статистика',
@@ -189,7 +183,7 @@ export const T = {
       'Пожалуйста, не публикуйте ненависть, оскорбления, сексуальный контент, рекламу и чужие личные данные (имена с номерами телефонов, адреса).',
     privacyTitle: 'Конфиденциальность',
     aboutPrivacy:
-      'Аккаунт, имя или e-mail не нужны. Ваш браузер получает случайный анонимный идентификатор, чтобы вы могли отменять свои следы. Мы храним ваши следы, время их создания и — только если вы сами их укажете — город и короткий комментарий, которые публично видны в статистике без привязки к вашим следам. Если вы включите «Другие», ваше место в пространстве видно тем, у кого это тоже включено, под случайным ключом, который меняется при каждом визите; оно нигде не сохраняется. Мы не используем рекламные и отслеживающие cookie. Посещения считаются без cookie и без вашей идентификации.',
+      'Аккаунт, имя или e-mail не нужны. Ваш браузер получает случайный анонимный идентификатор, чтобы вы могли отменять свои следы. Мы храним ваши следы, время их создания и — только если вы сами их укажете — город и короткий комментарий, которые публично видны в статистике без привязки к вашим следам. Мы не используем рекламные и отслеживающие cookie. Посещения считаются без cookie и без вашей идентификации.',
     contactTitle: 'Контакты',
     autoHidden: 'скрыто автоматически',
     restore: 'Вернуть',
@@ -259,7 +253,7 @@ export const T = {
     title: 'Junction / Public',
     subtitle: 'Ричард Серра шығармасы негізіндегі ұжымдық қабырға',
     intro:
-      '2025 жылдың қыркүйегінде Almaty Museum of Arts ашылғаннан бір аптадан кейін Ричард Серраның «Junction» мүсінінде жазулар мен болатқа тырналған есімдер пайда болды. Музей қылмыстық жауапкершілік туралы айтты, ал пікірлерде «мигранттар» мен «жабайылар» туралы сөз болды. Кеша Башинский 98mag-та мұнан басқа нәрсені көрді: көше «Junction»-ға қайта оралды, ал келушілерді біржақты айыптау музейді ғибадатханаға айналдырады. Ал Серра өз болатын алыстан тамашалау үшін емес, ішінен жүріп өту үшін жасаған.',
+      '2025 жылдың қыркүйегінде Almaty Museum of Arts ашылғаннан бір аптадан кейін Ричард Серраның «Junction» мүсінінде жазулар мен болатқа тырналған есімдер пайда болды. Музей қылмыстық жауапкершілік туралы айтты, ал пікірлерде «мигранттар» мен «жабайылар» туралы сөз болды. Бірақ мүмкін мәселе «мәдениеттің жоқтығында» емес, музей мен қаланың әлі бір-бірімен тіл табыса алмағанында шығар. Ал Серра өз болатын алыстан тамашалау үшін емес, ішінен жүріп өту үшін жасаған.',
     intro2:
       'Өнер тек мұражайда өзін емін-еркін сезінетіндерге ғана тиесілі болмауы керек. Бұл — қаланың өзі туралы сөйлесу тәсілдерінің бірі, және бұл әңгімеде әркімнің орны бар. Сондықтан мұнда қабырғалар қайтадан бәріне ашық. Кіріңіз де, сурет салыңыз. Сіз қалдырған із бір ортақ туындының бөлігіне айналады, ал сіз оны бірге жасайтын қауымдастықтың бөлігі боласыз.',
     credit:
@@ -283,11 +277,8 @@ export const T = {
     kLook: 'айналаға қарау үшін сүйреңіз',
     kFly: 'ұшу / түсу, немесе оң жақтағы ▲ ▼',
     kRun: 'жылдамырақ жүру үшін басып тұрыңыз',
-    others: 'Басқалар',
-    othersOn: 'Басқа келушілер шағын түсті шарлар болып көрінеді.',
-    othersOnShared:
-      'Басқа келушілер шағын түсті шарлар болып көрінеді. Бұл қосулы тұрғанда, олар да сіздің шарыңызды көреді (атсыз, ID-сыз, тек қай жерде екеніңіз).',
-    article: '98mag-тағы эссені оқу (орыс тілінде)',
+    readTitle: 'Оқуға',
+    article: '«Улица возвращается к „Перекрёстку“», 98mag (орыс тілінде)',
     goDown: 'Төмен түсу (Q)',
     undo: 'Соңғы ізімді өшіру',
     stats: 'Статистика',
@@ -323,7 +314,7 @@ export const T = {
       'Өтінеміз, өшпенділік, қорлау, жыныстық мазмұн, жарнама және басқа адамдардың жеке деректерін (телефон нөмірі жазылған есімдер, мекенжайлар) жарияламаңыз.',
     privacyTitle: 'Құпиялылық',
     aboutPrivacy:
-      'Аккаунт, есім немесе e-mail қажет емес. Өз іздеріңізді өшіре алуыңыз үшін браузеріңізге кездейсоқ анонимді идентификатор беріледі. Біз іздеріңізді, олардың жасалған уақытын және — тек өзіңіз көрсетсеңіз ғана — статистикада көпшілікке (іздеріңізбен байланыстырылмай) көрінетін қалаңыз бен қысқа пікіріңізді сақтаймыз. «Басқалар» режимін қоссаңыз, кеңістіктегі орныңыз оны қосқан басқаларға әр кіру сайын өзгеретін кездейсоқ кілтпен көрінеді; ол еш жерде сақталмайды. Жарнамалық және бақылау cookie файлдарын қолданбаймыз. Кірулер cookie-сіз және сізді анықтамай есептеледі.',
+      'Аккаунт, есім немесе e-mail қажет емес. Өз іздеріңізді өшіре алуыңыз үшін браузеріңізге кездейсоқ анонимді идентификатор беріледі. Біз іздеріңізді, олардың жасалған уақытын және — тек өзіңіз көрсетсеңіз ғана — статистикада көпшілікке (іздеріңізбен байланыстырылмай) көрінетін қалаңыз бен қысқа пікіріңізді сақтаймыз. Жарнамалық және бақылау cookie файлдарын қолданбаймыз. Кірулер cookie-сіз және сізді анықтамай есептеледі.',
     contactTitle: 'Байланыс',
     autoHidden: 'автоматты жасырылды',
     restore: 'Қайтару',

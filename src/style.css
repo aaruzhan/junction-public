@@ -186,10 +186,6 @@ textarea:focus-visible {
   background: transparent;
   border-color: transparent;
 }
-#btnOthers.on {
-  background: var(--ink);
-  color: #fff;
-}
 .tools.off {
   display: none;
 }
