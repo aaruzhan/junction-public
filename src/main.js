@@ -990,7 +990,7 @@ export async function start(adapterFactories) {
   // Other visitors are shown, if you want, as a clear glass sphere at head height on a thin line down to
   // the floor (so you can tell where someone stands, even when they fly): no bodies, no names.
   const ghosts = new Map();
-  const headGeo = new THREE.SphereGeometry(0.28, 24, 16);
+  const headGeo = new THREE.SphereGeometry(0.14, 24, 16);
   const stemGeo = new THREE.CylinderGeometry(0.015, 0.015, 1, 8);
   stemGeo.translate(0, 0.5, 0); // grows up from the floor
   const GONE_MS = 4000; // keep someone a moment after they drop out of the list: updates can blink
@@ -1098,20 +1098,18 @@ export async function start(adapterFactories) {
     $('here').hidden = n < 1;
     $('here').textContent = t('here', Math.max(1, n));
   }
-  let lastSent = '',
-    sendTick = 0;
+  // where you are, for others: about four times a second while you move, nothing while you stand still
+  let lastSent = '';
   setInterval(() => {
     if (!room && !othersSession) return;
     const r = v => Math.round(v * 10) / 10;
     const msg = [r(walker.x), r(walker.z), r(walker.y)];
     const k = msg.join(',');
     if (k === lastSent) return;
-    if (room) room.presence({ p: msg, hue: myHue }).catch(() => {});
-    // the website's channel is shared by many: at most once a second
-    if (othersSession && ++sendTick % 3 === 0) othersSession.move({ p: msg, hue: myHue });
-    else if (othersSession) return;
     lastSent = k;
-  }, 300);
+    if (room) room.presence({ p: msg, hue: myHue }).catch(() => {});
+    if (othersSession) othersSession.move({ p: msg, hue: myHue });
+  }, 250);
 
   // ---------- loop ----------
   let last = performance.now();
@@ -1195,13 +1193,13 @@ export async function start(adapterFactories) {
         updateOthersCount();
         continue;
       }
-      const k = Math.min(1, dt * 3);
+      const k = Math.min(1, dt * 10); // catch up within about a tenth of a second: smooth, not laggy
       gObj.x += (gObj.tx - gObj.x) * k;
       gObj.y += (gObj.ty - gObj.y) * k;
       gObj.z += (gObj.tz - gObj.z) * k;
       gObj.mesh.position.set(gObj.x, 0, gObj.z);
       gObj.head.position.y = gObj.y - 0.1;
-      gObj.stem.scale.y = Math.max(0.01, gObj.y - 0.38);
+      gObj.stem.scale.y = Math.max(0.01, gObj.y - 0.24);
       gObj.mesh.visible = showOthers && !cinema;
     }
     const fps = window.__JUNCTION_SIM && window.__JUNCTION_SIM.fps;

@@ -353,25 +353,51 @@ export async function createSupabaseAdapter(cfg) {
     // (and the server isn't carrying everyone's movements). The key is random per visit, not your ID, so a
     // position can't be linked to your marks. Positions are never stored.
     joinOthers(onPeers) {
+      // presence says who is here (and where they were when they joined, or a few seconds ago);
+      // movement goes as small broadcast messages, a few a second, which is what they are made for
       const key = Math.random().toString(36).slice(2);
-      const ch = sb.channel('others', { config: { presence: { key } } });
+      const ch = sb.channel('others', {
+        config: { presence: { key }, broadcast: { self: false, ack: false } },
+      });
+      const where = new Map(); // id -> latest { p, hue } from a broadcast
       let ready = false,
-        last = null;
-      ch.on('presence', { event: 'sync' }, () => {
+        last = null,
+        lastTrack = 0;
+      const emit = () => {
         const list = [];
         for (const [k, metas] of Object.entries(ch.presenceState())) {
-          const m = metas[metas.length - 1];
-          if (k !== key && m && Array.isArray(m.p)) list.push({ id: k, p: m.p, hue: m.hue });
+          if (k === key) continue;
+          const m = where.get(k) || metas[metas.length - 1];
+          if (m && Array.isArray(m.p)) list.push({ id: k, p: m.p, hue: m.hue });
         }
         onPeers(list);
-      }).subscribe(st => {
-        ready = st === 'SUBSCRIBED';
-        if (ready && last) ch.track(last);
-      });
+      };
+      ch.on('presence', { event: 'sync' }, () => {
+        const here = new Set(Object.keys(ch.presenceState()));
+        for (const k of where.keys()) if (!here.has(k)) where.delete(k);
+        emit();
+      })
+        .on('broadcast', { event: 'pos' }, ({ payload }) => {
+          if (!payload || typeof payload.id !== 'string' || payload.id === key || !Array.isArray(payload.p))
+            return;
+          if (!ch.presenceState()[payload.id]) return; // only people who have joined
+          where.set(payload.id, { p: payload.p.slice(0, 3), hue: payload.hue });
+          emit();
+        })
+        .subscribe(st => {
+          ready = st === 'SUBSCRIBED';
+          if (ready && last) ch.track(last);
+        });
       return {
         move(pos) {
           last = pos;
-          if (ready) ch.track(pos);
+          if (!ready) return;
+          ch.send({ type: 'broadcast', event: 'pos', payload: { id: key, ...pos } });
+          // refresh the presence copy now and then, for people who join while you stand still
+          if (Date.now() - lastTrack > 5000) {
+            lastTrack = Date.now();
+            ch.track(pos);
+          }
         },
         leave() {
           sb.removeChannel(ch);
