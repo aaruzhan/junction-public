@@ -8,7 +8,7 @@ export const T = {
     intro:
       'A week after the Almaty Museum of Arts opened in September 2025, names turned up on Richard Serra\u2019s Junction, written on the steel and scratched into it. The museum spoke of criminal charges. The comments spoke of \u201cmigrants\u201d and \u201csavages\u201d. Maybe it wasn\u2019t a lack of culture, though, but a sign that the museum and the city haven\u2019t yet found a way to talk to each other. Serra made his steel to be walked through, not admired from a distance.',
     intro2:
-      'Art shouldn’t belong only to people who already feel at home in museums. It is one of the ways a city talks about itself, and there is room in that conversation for everyone. So here the walls are open again, to anyone. Walk in and draw. What you leave becomes part of one shared work, and you become part of the community that makes it.',
+      'Art isn\u2019t only for the \u201ccultured\u201d, and it doesn\u2019t have to be looked at in silence. It comes alive only when people interact with it and take part in it. So here the walls are open to anyone: walk in and draw. What you leave becomes part of one shared work, and you become part of the community that makes it.',
     credit:
       'A simplified, abstracted homage, not a replica. Not affiliated with the Almaty Museum of Arts or the estate of Richard Serra. Non-commercial.',
     enter: 'Enter',
@@ -31,6 +31,7 @@ export const T = {
     kFly: 'fly up / down, or ▲ ▼ on the right',
     kRun: 'hold to go faster',
     readTitle: 'Further reading',
+    article2: '\u201cWelcome to the funhouse\u201d: Luna Luna and art as carnival, The Art Newspaper',
     article: '\u201cThe street returns to Junction\u201d, 98mag (in Russian)',
     goDown: 'Fly down (Q)',
     undo: 'Undo my last',
@@ -126,7 +127,7 @@ export const T = {
     intro:
       'Через неделю после открытия Almaty Museum of Arts в сентябре 2025 года на «Перекрёстке» Ричарда Серры появились надписи и нацарапанные на стали имена. Музей заговорил об уголовной ответственности, комментаторы — о «мигрантах» и «дикарях». Но, может быть, дело не в «отсутствии культуры», а в том, что музей и город ещё не научились разговаривать друг с другом. Серра ведь делал свою сталь для того, чтобы сквозь неё проходили, а не любовались ею издалека.',
     intro2:
-      'Искусство не должно принадлежать только тем, кто и так чувствует себя в музее как дома. Это один из способов, которым город говорит о себе, и в этом разговоре есть место каждому. Поэтому здесь стены снова открыты — для всех. Заходите и рисуйте. То, что вы оставите, станет частью одной общей работы, а вы — частью сообщества, которое её создаёт.',
+      'Искусство не только для «культурных», и на него не обязательно смотреть молча. Оно оживает, только когда люди взаимодействуют с ним и участвуют в нём. Поэтому здесь стены открыты для всех: заходите и рисуйте. То, что вы оставите, станет частью одной общей работы, а вы — частью сообщества, которое её создаёт.',
     credit:
       'Упрощённый, абстрактный оммаж, а не копия. Проект не связан с Almaty Museum of Arts или наследниками Ричарда Серры. Некоммерческий.',
     enter: 'Войти',
@@ -149,6 +150,8 @@ export const T = {
     kFly: 'взлететь / опуститься, или ▲ ▼ справа',
     kRun: 'держите, чтобы быстрее',
     readTitle: 'Почитать',
+    article2:
+      '«Welcome to the funhouse»: Luna Luna и искусство как карнавал, The Art Newspaper (на английском)',
     article: '«Улица возвращается к „Перекрёстку“», 98mag',
     goDown: 'Опуститься (Q)',
     undo: 'Отменить мой последний след',
@@ -255,7 +258,7 @@ export const T = {
     intro:
       '2025 жылдың қыркүйегінде Almaty Museum of Arts ашылғаннан бір аптадан кейін Ричард Серраның «Junction» мүсінінде жазулар мен болатқа тырналған есімдер пайда болды. Музей қылмыстық жауапкершілік туралы айтты, ал пікірлерде «мигранттар» мен «жабайылар» туралы сөз болды. Бірақ мүмкін мәселе «мәдениеттің жоқтығында» емес, музей мен қаланың әлі бір-бірімен тіл табыса алмағанында шығар. Ал Серра өз болатын алыстан тамашалау үшін емес, ішінен жүріп өту үшін жасаған.',
     intro2:
-      'Өнер тек мұражайда өзін емін-еркін сезінетіндерге ғана тиесілі болмауы керек. Бұл — қаланың өзі туралы сөйлесу тәсілдерінің бірі, және бұл әңгімеде әркімнің орны бар. Сондықтан мұнда қабырғалар қайтадан бәріне ашық. Кіріңіз де, сурет салыңыз. Сіз қалдырған із бір ортақ туындының бөлігіне айналады, ал сіз оны бірге жасайтын қауымдастықтың бөлігі боласыз.',
+      'Өнер тек «мәдениеттілерге» ғана арналмаған, және оған үнсіз қарап тұру міндетті емес. Ол адамдар онымен әрекеттесіп, оған қатысқанда ғана жанданады. Сондықтан мұнда қабырғалар бәріне ашық: кіріңіз де, сурет салыңыз. Сіз қалдырған із бір ортақ туындының бөлігіне айналады, ал сіз оны бірге жасайтын қауымдастықтың бөлігі боласыз.',
     credit:
       'Бұл көшірме емес, жеңілдетілген абстрактілі оммаж. Жоба Almaty Museum of Arts-пен де, Ричард Серраның мұрагерлерімен де байланысты емес. Коммерциялық емес.',
     enter: 'Кіру',
@@ -278,6 +281,8 @@ export const T = {
     kFly: 'ұшу / түсу, немесе оң жақтағы ▲ ▼',
     kRun: 'жылдамырақ жүру үшін басып тұрыңыз',
     readTitle: 'Оқуға',
+    article2:
+      '«Welcome to the funhouse»: Luna Luna және карнавал ретіндегі өнер, The Art Newspaper (ағылшын тілінде)',
     article: '«Улица возвращается к „Перекрёстку“», 98mag (орыс тілінде)',
     goDown: 'Төмен түсу (Q)',
     undo: 'Соңғы ізімді өшіру',
