@@ -264,7 +264,9 @@ export async function start(adapterFactories) {
     for (const s of all) {
       if (seenKeys.has(s.key)) continue;
       seenKeys.add(s.key);
-      if (glowReady && s.author !== me.id && s.t > loadedAt - S.delayMs - 60000 && fresh++ < 12) glowAt(s);
+      // made after you arrived; or, once the first load is in, recent enough to be news (e.g. just out of review)
+      const isNew = s.t > loadedAt || (glowReady && s.t > loadedAt - S.delayMs - 60000);
+      if (isNew && s.author !== me.id && fresh++ < 12) glowAt(s);
     }
     if (cinema === 'timelapse') return;
     for (const face of faces) {
