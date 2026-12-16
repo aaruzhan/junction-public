@@ -712,7 +712,8 @@ button.danger.armed {
   position: absolute;
   left: 12px;
   bottom: calc(var(--tb, 110px) + 14px);
-  width: 250px;
+  width: max-content; /* as wide as its longest line, so nothing wraps */
+  max-width: calc(100vw - 24px);
   background: var(--glass);
   backdrop-filter: blur(8px);
   border-radius: 14px;
@@ -748,6 +749,8 @@ button.danger.armed {
 }
 .keys dd {
   margin: 0;
+  white-space: nowrap;
+  padding-right: 14px;
 }
 kbd {
   display: inline-block;
